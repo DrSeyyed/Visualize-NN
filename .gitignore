@@ -11,7 +11,7 @@ __pycache__/
 mnist_data/
 *.mp4
 .mnist-video-*/
-/mnist/code/
-/mnist/video/
+/episode-01-mnist-from-scratch/code/
+/episode-01-mnist-from-scratch/video/
 /libs.ipynb
 /visualize_mnist.ipynb
