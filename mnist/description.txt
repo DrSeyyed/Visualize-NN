@@ -1,0 +1,5 @@
+Watch a small neural network learn to recognise handwritten digits from MNIST, one training image and one optimiser update at a time.
+
+This 100-second replay follows real training checkpoints. Cyan curves show positive weights, coral curves show negative weights, and brighter curves highlight faster changes. The final screen shows validation accuracy, training loss, and a confusion matrix for the 10,000 official MNIST test images.
+
+The classifier has 784 inputs, two hidden layers of 32 and 16 units, and 10 outputs. It was implemented from scratch in NumPy and trained with Adam. The training notebook is included alongside this description.

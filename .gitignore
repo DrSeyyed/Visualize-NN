@@ -1,0 +1,17 @@
+# Python and Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.env.local
+
+# Local MNIST data and rendering files
+mnist_data/
+*.mp4
+.mnist-video-*/
+/mnist/code/
+/mnist/video/
+/libs.ipynb
+/visualize_mnist.ipynb
