@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "expected_channel_id": "UCtI6UERI8D1DAF1T2rX9Q1w",
+  "privacy_status": "private",
+  "category_id": "27",
+  "language": "en",
+  "made_for_kids": false,
+  "tags": [
+    "MNIST",
+    "neural network",
+    "machine learning",
+    "Visualize NN"
+  ],
+  "episodes": [
+    {
+      "episode": 1,
+      "video": "episode-01-mnist-from-scratch/video/mnist_learning_100s_ambient_unique.mp4",
+      "title_file": "episode-01-mnist-from-scratch/title.txt",
+      "description_file": "episode-01-mnist-from-scratch/description.txt"
+    },
+    {
+      "episode": 2,
+      "video": "episode-02-mnist-cnn/video/mnist_cnn_connections_100s_ambient_unique.mp4",
+      "title_file": "episode-02-mnist-cnn/title.txt",
+      "description_file": "episode-02-mnist-cnn/description.txt"
+    },
+    {
+      "episode": 3,
+      "video": "episode-03-mnist-resnet/video/mnist_resnet_connections_100s_ambient_unique.mp4",
+      "title_file": "episode-03-mnist-resnet/title.txt",
+      "description_file": "episode-03-mnist-resnet/description.txt"
+    },
+    {
+      "episode": 4,
+      "video": "episode-04-mnist-kan/video/mnist_kan_connections_100s_ambient_unique.mp4",
+      "title_file": "episode-04-mnist-kan/title.txt",
+      "description_file": "episode-04-mnist-kan/description.txt"
+    },
+    {
+      "episode": 5,
+      "video": "episode-05-mnist-chaotic/video/mnist_chaotic_connections_100s_ambient_unique.mp4",
+      "title_file": "episode-05-mnist-chaotic/title.txt",
+      "description_file": "episode-05-mnist-chaotic/description.txt"
+    }
+  ]
+}

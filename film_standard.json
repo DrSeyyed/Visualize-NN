@@ -1,0 +1,7 @@
+{
+  "batch_size": 100,
+  "fps": 24,
+  "seconds": 100,
+  "updates": 2400,
+  "checkpoint_every_updates": 1
+}

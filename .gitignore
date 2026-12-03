@@ -13,5 +13,21 @@ mnist_data/
 .mnist-video-*/
 /episode-01-mnist-from-scratch/code/
 /episode-01-mnist-from-scratch/video/
+/episode-02-mnist-cnn/code/
+/episode-02-mnist-cnn/video/
+/episode-03-mnist-resnet/code/
+/episode-03-mnist-resnet/video/
+/episode-04-mnist-kan/code/
+/episode-04-mnist-kan/video/
+/episode-05-mnist-chaotic/code/
+/episode-05-mnist-chaotic/video/
+/audio/generated/
+
+# Never commit YouTube OAuth credentials or local upload state.
+/youtube/.local/
+/youtube/client_secret*.json
+/youtube/token*.json
+/client_secret*.json
+/token*.json
 /libs.ipynb
 /visualize_mnist.ipynb

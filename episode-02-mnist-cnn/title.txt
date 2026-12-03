@@ -1,0 +1,1 @@
+Watch a Convolutional Network Learn Handwritten Digits | MNIST CNN

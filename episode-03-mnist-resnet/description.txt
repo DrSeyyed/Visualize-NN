@@ -1,0 +1,30 @@
+Watch a tiny residual network learn MNIST, with an identity shortcut showing how incoming features can bypass a learned convolutional branch.
+
+HOW THE ALGORITHM WORKS
+A 3 x 3 stem convolution converts the grayscale input into eight feature maps. ReLU removes negative responses, then 2 x 2 max pooling gives an 8 x 14 x 14 representation.
+
+The residual block processes this representation along two paths. Its learned branch applies a 3 x 3 convolution, ReLU, and a second 3 x 3 convolution. The other path carries the block input through unchanged. At each matching channel and image position, the two paths are added. A final ReLU is applied after this addition.
+
+In shorthand, the block computes ReLU(x + F(x)). The branch F(x) can learn an adjustment to the incoming features, while the identity path preserves a direct route for the input and its gradients. The second branch convolution is linear before addition, so its output can be negative. This matters: it can subtract as well as add evidence before the final ReLU.
+
+A second max pool reduces the output to 8 x 7 x 7. The resulting 392 features feed a ten-class linear readout; softmax probabilities are displayed. The model has 5,178 trainable parameters. Its identity shortcut has no parameters and no projection layer. This is a one-block teaching model, not ResNet-18, and uses no batch normalization, dropout or data augmentation.
+
+TRAINING
+Cross-entropy compares the digit scores with the true labels. PyTorch backpropagates through the classifier, pools, convolutions and addition. At the addition, gradients flow into both the learned branch and identity path; the bypass is not a separately trained set of weights. Adam updates the learned weights and biases at learning rate 0.001.
+
+Training uses 54,000 images with 6,000 reserved for validation. The model sees exactly 2,400 full batches of 100 images: 240,000 presentations from repeated shuffled passes, without early stopping. Validation images and the official 10,000 test images never update the parameters. Final test evaluation follows training.
+
+HOW TO READ THE MOVIE
+The diagram is a labelled receptive-field slice, not the entire network. It shows eight of the classifier's 392 inputs; the prediction still uses all features. Repeated convolution links reuse shared filter weights.
+
+Cyan and coral curves show positive and negative learned weights. Bend represents magnitude, and brighter curves mean larger batch-to-batch changes. Amber bypass curves are fixed identity connections, not learned parameters. Grey links show pooling and routing. Violet nodes show nonnegative activation strength, while the linear second-convolution nodes distinguish positive and negative responses.
+
+Live and Highest refer to a fixed 256-image validation monitor. Highest is its best score so far, not the full-validation or test score. Gold dots show full-validation checks on 6,000 images. Training loss is separate, and the final frame adds official-test accuracy. The recorded model reached 98.08% test accuracy. Differences from other episodes are not an architecture-only benchmark: model sizes and parameterizations differ.
+
+The 100-second movie contains 2,400 fresh post-batch states at 24 fps, one frame per 100-image batch. The displayed held-out digit is an inspection example, not the entire batch. Explanations overlay advancing states, with no repeated checkpoints or held intro/outro. Playback duration is not training runtime.
+
+Original ambient music: Rising Layers, generated with additive synthesis and no borrowed recordings.
+
+TRAINING NOTEBOOK
+Inspect the exact residual block, intermediate tensors, training loop, final test loss and confusion matrix:
+https://github.com/DrSeyyed/Visualize-NN/blob/main/episode-03-mnist-resnet/training.ipynb

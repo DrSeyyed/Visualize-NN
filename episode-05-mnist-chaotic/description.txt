@@ -1,0 +1,33 @@
+Watch a small chaotic-map network learn MNIST: a learned image encoder initializes a deterministic recurrent system, then a learned readout predicts the digit.
+
+HOW THE ALGORITHM WORKS
+Fixed 2 x 2 average pooling produces 196 inputs, rescaled to [-1, 1]. A learned 196-to-32 encoder sets the initial state of 32 nodes using h(0) = 0.1 + 0.8 * sigmoid(W_in p + b_in). Every image gets a fresh state; one sample's state is never passed to the next.
+
+The nodes form a ring. First apply the logistic map f(h) = 3.9 * h * (1-h) to every node. Each next state is 0.95 times its own mapped value plus 0.025 times each neighbour's mapped value, with indices wrapping around the ring. These coefficients are nonnegative and sum to one, keeping the map bounded for states in [0, 1].
+
+The same fixed map advances exactly three internal steps. A learned 32-to-10 readout acts on the centered features 2h(3)-1 to produce digit scores. There is no direct input-to-output bypass, injected noise or trainable recurrent coefficient. The model has 6,634 learned parameters: the encoder and readout weights and biases.
+
+TRAINING
+Cross-entropy compares the scores with the correct digits. PyTorch differentiates through all three map steps, so gradients train both the encoder's choice of initial state and the readout's interpretation of the final state. Adam uses learning rate 0.001, with gradient norms clipped at 5. The ring parameter, coupling and three-step horizon remain fixed.
+
+The 54,000-image training split supplies 2,400 full batches of 100, or 240,000 presentations through repeated shuffled passes. Another 6,000 images are reserved for validation. Validation and the official 10,000 test images never update weights. The final fixed-schedule model reached 93.53% official-test accuracy.
+
+WHAT MAKES IT CHAOTIC?
+Two almost identical initial states can separate when the same deterministic map is continued. The movie perturbs node H01 by 1e-9 and plots both trajectories plus RMS separation across all 32 nodes in float64. No random noise drives their divergence.
+
+Only internal steps 1, 2 and 3 are used for classification. Later plotted steps are explicitly diagnostic; they are not extra training batches or additional prediction steps. The classifier uses float32, while the diagnostic continuation uses float64 to resolve the tiny perturbation.
+
+A separate tangent-vector calculation includes the actual ring coupling. Starting from 20 held-out validation probes, it uses 256 burn-in steps and 2,048 measurement steps. The mean largest-Lyapunov estimate is +0.4530 nats per internal step; a nonchaotic r=2.9 control gives -0.1058. These finite-time measurements support long-run sensitivity for the sampled starts, not mathematical proof for every initial condition. Finite-precision trajectories eventually repeat. Neither boundedness nor a noisy-looking plot alone proves chaos, and chaos is not claimed to improve classification.
+
+HOW TO READ THE MOVIE
+Cyan/coral curves show positive/negative learned scalar weights; bend shows magnitude and brightness shows batch-to-batch weight change. The grey ring groups fixed coupling reused three times, not trained weights. Node brightness shows internal state in [0, 1].
+
+Live/Highest use the fixed 256-image validation monitor; gold dots show separate full-validation checks. Training loss and official-test accuracy remain distinct. One video frame equals one completed 100-image batch: 2,400 fresh states at 24 fps make 100 seconds. Internal recurrence steps are not video batches. The held-out digit is an inspection example, and guides overlay advancing states without held intro/outro. Playback duration is not training runtime.
+
+This is an educational hybrid, not a reproduction of LogNNet or ChaosNet or an architecture-only benchmark.
+
+Original ambient music: Orbit Drift, generated with additive synthesis and no borrowed recordings.
+
+TRAINING NOTEBOOK
+Inspect the model, gradient clipping, chaos diagnostics, final test loss and confusion matrix:
+https://github.com/DrSeyyed/Visualize-NN/blob/main/episode-05-mnist-chaotic/training.ipynb

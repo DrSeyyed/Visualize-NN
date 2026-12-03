@@ -1,8 +1,28 @@
-Watch a small neural network learn to recognise handwritten digits from MNIST, one training image and one optimiser update at a time.
+Watch a simple neural network learn handwritten digits from MNIST, with its actual connections changing after every training batch.
 
-This 100-second replay follows real training checkpoints. Cyan curves show positive weights, coral curves show negative weights, and brighter curves highlight faster changes. The final screen shows validation accuracy, training loss, and a confusion matrix for the 10,000 official MNIST test images.
+HOW THE ALGORITHM WORKS
+Each 28 x 28 grayscale image is scaled to values between 0 and 1 and flattened into 784 inputs. The network has two hidden layers with 32 and 16 neurons, followed by 10 outputs for digits 0 through 9. It contains 25,818 trainable weights and biases.
 
-The classifier has 784 inputs, two hidden layers of 32 and 16 units, and 10 outputs. It was implemented from scratch in NumPy and trained with Adam.
+A dense layer multiplies its inputs by a weight matrix and adds a bias. The hidden layers then apply ReLU: negative values become zero, while positive values pass through. These nonlinear steps let the model combine pixel patterns instead of remaining a single linear classifier. The last layer produces digit scores, and softmax converts those scores into probabilities. The largest probability gives the predicted digit.
 
-Training code
+Training compares the prediction with the correct label using cross-entropy. Assigning little probability to the correct digit produces a larger loss. Backpropagation works backwards through the output layer, both ReLUs and the matrix multiplications to calculate how each parameter affects that loss. This episode implements those derivatives directly in NumPy, without a neural-network framework's automatic differentiation.
+
+Adam updates the parameters using running averages of gradients and squared gradients, with bias correction. The learning rate is 0.0002. Gradients are averaged over each batch of 100 images, so one update reflects the whole batch, not only the example shown on screen.
+
+DATA AND TIMING
+A seeded split uses 54,000 images for training and reserves 6,000 for validation. Repeated shuffled passes provide exactly 240,000 training-image presentations: 2,400 full batches of 100. The official 10,000 test images are evaluated after training and never used to update weights.
+
+Each video frame is a different post-batch model state. At 24 fps, all 2,400 updates fit into 100 seconds. That is replay time, not a claim that training took 100 seconds. The displayed digit is a held-out example used to inspect the current network; it is not the entire training batch. No held intro/outro or repeated states are inserted.
+
+HOW TO READ THE MOVIE
+Cyan curves are positive weights; coral curves are negative weights. Larger absolute weights bend farther, and brighter connections indicate larger changes since the previous batch. Node activity and predicted probabilities depend on the displayed image; the saved weights belong to the trained model.
+
+Live accuracy is measured on the same 256-image validation monitor after every update. Highest is its best value so far, so it cannot decrease even when Live does. Gold dots show separate full-validation checks on 6,000 images. These are not official-test scores. The loss curve tracks training cross-entropy, while the last frame adds official-test accuracy.
+
+The recorded final model reached 92.96% official-test accuracy. This is one measured run, not a guaranteed result or a controlled architecture-only comparison with later episodes.
+
+Original ambient music: Quiet Signals, made with additive synthesis and no borrowed recordings.
+
+TRAINING NOTEBOOK
+Run the companion notebook to inspect the forward pass, manual gradients, Adam updates, final test loss and confusion matrix:
 https://github.com/DrSeyyed/Visualize-NN/blob/main/episode-01-mnist-from-scratch/training.ipynb

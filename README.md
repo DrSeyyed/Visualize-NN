@@ -6,6 +6,22 @@ The series will explore different tasks, datasets, and model architectures. Depe
 
 ## Episodes
 
+All films follow the same [film standard](film_standard.json): **100 training images per batch, 2,400 batches, one fresh post-batch state per frame, 24 fps, and 100 seconds**. Each film therefore represents 240,000 training-image presentations. The training split is reshuffled and reused; validation and test images never enter training.
+
+All episodes record every update and export frames 1 through 2,400 directly, without repeated states, sparse checkpoint sampling, early stopping, held intros or held result cards. Explanations are overlays while the batch counter advances. Step 0 is retained only as an untrained reference, and full test results remain in each notebook.
+
 | Episode | Task | Model | Code |
 | --- | --- | --- | --- |
-| [01 · MNIST from scratch](episode-01-mnist-from-scratch/README.md) | Handwritten digit recognition | Fully connected neural network in NumPy | [Training notebook](episode-01-mnist-from-scratch/training.ipynb) |
+| [01 · A simple neural network](episode-01-mnist-from-scratch/README.md) | Handwritten digit recognition | Fully connected neural network in NumPy | [Training notebook](episode-01-mnist-from-scratch/training.ipynb) |
+| [02 · A small CNN on MNIST](episode-02-mnist-cnn/README.md) | Handwritten digit recognition | Two-layer convolutional network in PyTorch | [Training notebook](episode-02-mnist-cnn/training.ipynb) |
+| [03 · A tiny ResNet on MNIST](episode-03-mnist-resnet/README.md) | Handwritten digit recognition | Small residual network with an identity shortcut | [Training notebook](episode-03-mnist-resnet/training.ipynb) |
+| [04 · A small KAN on MNIST](episode-04-mnist-kan/README.md) | Handwritten digit recognition | Cubic-spline Kolmogorov–Arnold Network | [Training notebook](episode-04-mnist-kan/training.ipynb) |
+| [05 · A chaotic-map network on MNIST](episode-05-mnist-chaotic/README.md) | Handwritten digit recognition | Learned encoder/readout with a fixed coupled-logistic-map ring | [Training notebook](episode-05-mnist-chaotic/training.ipynb) |
+
+## Sound versions
+
+All five episodes have local `_ambient_unique.mp4` versions, each with a different original, sample-free composition in the same ambient style. Silent masters and earlier shared-track `_ambient.mp4` versions are preserved. Audio/video streams are copied without re-rendering the films. See the [soundtrack profiles, helper and checks](audio/README.md) for track names, generation instructions and the click repair applied after the first audio trial.
+
+## Private YouTube uploads
+
+The [local uploader](youtube/README.md) previews the five latest sound versions without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. No uploads have been performed as part of setup.

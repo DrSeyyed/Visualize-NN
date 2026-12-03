@@ -1,0 +1,1 @@
+Watch a Residual Network Learn Handwritten Digits | MNIST ResNet
