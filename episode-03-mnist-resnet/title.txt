@@ -1,1 +1,1 @@
-Watch a Residual Network Learn Handwritten Digits | MNIST ResNet
+Watch a Residual Network Learn Handwritten Digits | MNIST ResNet | 4K

@@ -17,11 +17,21 @@ All episodes record every update and export frames 1 through 2,400 directly, wit
 | [03 · A tiny ResNet on MNIST](episode-03-mnist-resnet/README.md) | Handwritten digit recognition | Small residual network with an identity shortcut | [Training notebook](episode-03-mnist-resnet/training.ipynb) |
 | [04 · A small KAN on MNIST](episode-04-mnist-kan/README.md) | Handwritten digit recognition | Cubic-spline Kolmogorov–Arnold Network | [Training notebook](episode-04-mnist-kan/training.ipynb) |
 | [05 · A chaotic-map network on MNIST](episode-05-mnist-chaotic/README.md) | Handwritten digit recognition | Learned encoder/readout with a fixed coupled-logistic-map ring | [Training notebook](episode-05-mnist-chaotic/training.ipynb) |
+| [06 · A denoising autoencoder on MNIST](episode-06-mnist-autoencoder/README.md) | Repairing noisy handwritten digits | Dense encoder, 16-value bottleneck and dense decoder | [Training notebook](episode-06-mnist-autoencoder/training.ipynb) |
 
 ## Sound versions
 
-All five episodes have local `_ambient_unique.mp4` versions, each with a different original, sample-free composition in the same ambient style. Silent masters and earlier shared-track `_ambient.mp4` versions are preserved. Audio/video streams are copied without re-rendering the films. See the [soundtrack profiles, helper and checks](audio/README.md) for track names, generation instructions and the click repair applied after the first audio trial.
+Each episode has a local `_ambient_unique.mp4` version with a different original, sample-free composition in the same ambient style. Silent masters remain available. The soundtrack helper copies audio/video streams without re-rendering the films. See the [soundtrack profiles, helper and checks](audio/README.md) for track names, generation instructions and the click repair applied after the first audio trial.
+
+## Native 4K films
+
+The [4K production workflow](rendering/README.md) replays the same saved runs directly at 3840 x 2160, with clearer native curves and labels. It preserves all 2,400 batch states, 24 fps, 100 seconds, and each episode's unique audio stream. It does not retrain or upscale finished 1080p movies. Production filenames end in `_4k_ambient_unique.mp4`, and titles end in `4K` without test wording.
+
+Episode 06 adds noisy input, clean target, reconstruction and bottleneck activity.
+Its live/best metric is reconstruction MSE (lower is better), not classification
+accuracy. Generated movies and training checkpoints remain ignored by Git; source
+and the companion notebook are included in this repository.
 
 ## Private YouTube uploads
 
-The [local uploader](youtube/README.md) previews the five latest sound versions without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. No uploads have been performed as part of setup.
+The [local uploader](youtube/README.md) selects the six native 4K sound versions and previews them without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. Rendering and setup never upload or delete videos automatically.

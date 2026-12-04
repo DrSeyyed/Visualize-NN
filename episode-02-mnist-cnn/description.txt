@@ -1,28 +1,27 @@
-Watch a small convolutional neural network learn MNIST, and see how shared filters connect local image patterns to digit predictions.
+Watch a small CNN learn MNIST handwritten digits through shared filters, local image patterns and real changing connections.
 
-HOW THE ALGORITHM WORKS
-The input is a 1 x 28 x 28 grayscale image scaled to values between 0 and 1. The first convolution applies eight learned 3 x 3 filters with padding, producing eight 28 x 28 feature maps. Each filter scans the image using the same coefficients at every position. ReLU sets negative responses to zero, and 2 x 2 max pooling retains the strongest value in each local window, reducing the maps to 14 x 14.
+THE ALGORITHM
+A 3 x 3 convolution applies eight learned filters to the 28 x 28 grayscale input. Each filter reuses the same coefficients across the image. ReLU removes negative responses; 2 x 2 max pooling reduces the eight feature maps to 14 x 14.
 
-A second 3 x 3 convolution combines all eight pooled channels into 16 feature maps. Each output neuron therefore reads up to 72 learned input connections: nine positions in each of eight channels. ReLU and another 2 x 2 max pool reduce the representation to 16 x 7 x 7. Those 784 features feed a learned linear classifier with ten digit scores. Softmax probabilities are shown in the movie.
+A second 3 x 3 convolution combines these channels into 16 maps. ReLU and another max pool produce 16 x 7 x 7 features. All 784 features feed a ten-class linear readout; softmax probabilities are displayed. The model has 9,098 trainable parameters. Pooling has no learned weights; there is no batch normalization, dropout or data augmentation.
 
-The network has 9,098 trainable parameters. Weight sharing is essential: many visible spatial connections use the same filter coefficient, rather than representing independent parameters. Pooling itself has no learned weights. No batch normalization, dropout or data augmentation is used in this compact example.
+PyTorch differentiates cross-entropy through the classifier, pools and convolutions. Adam updates weights and biases at learning rate 0.001, using all 100 images in each batch.
 
-TRAINING
-PyTorch computes cross-entropy directly from the digit scores and correct labels. Automatic differentiation propagates gradients through the classifier, pooling, ReLUs and convolutions. Adam updates the filter weights, classifier weights and biases at learning rate 0.001. All 100 images in a batch contribute to each update.
+READING THE MOVIE
+The diagram follows one labelled receptive-field slice, not every CNN neuron. Repeated connections share filter weights. It displays 16 of the classifier's 784 inputs, but predictions use the full network. Grey links show unweighted pooling routes.
 
-A seeded split reserves 6,000 images for validation and trains on the other 54,000. Exactly 2,400 full batches provide 240,000 image presentations through repeated shuffled passes. Validation and the 10,000 official test images never enter training. The test set is evaluated only after the fixed schedule ends; there is no early stopping.
+Cyan/coral curves represent positive/negative weights. Bend shows absolute weight; brightness shows batch-to-batch change on fixed layer scales. Violet node brightness shows activation strength for the held-out example, not stored filter weights. The displayed digit is not the whole training batch.
 
-HOW TO READ THE MOVIE
-The connection diagram follows a labelled spatial slice through real receptive fields, not every neuron in the CNN. Grey links show unweighted pooling routes. The diagram exposes 16 of the final classifier's 784 inputs, while predictions always use the full network. Padding constants are not drawn as input pixels.
+Live and Highest use a fixed 256-image validation monitor. Highest retains its best value; Live can fall. Gold dots are full-validation checks on 6,000 images. Training loss is separate from the final official-test score: 98.21% in this run, not a guaranteed result.
 
-Cyan curves show positive learned weights and coral curves show negative ones. Bend represents absolute weight, and brightness represents changes between consecutive batches on fixed layer scales. Violet node brightness shows activation strength for the displayed image. Activations are responses to an input, not the stored filter weights.
+DATA AND TIMING
+Training uses 54,000 images, with 6,000 reserved for validation. Exactly 2,400 shuffled batches of 100 give 240,000 image presentations without early stopping. Validation and the official 10,000 test images never update parameters.
 
-Live and Highest use the same 256-image validation monitor. Live can fall; Highest retains its best value. Gold dots are full-validation checks on 6,000 images. The loss curve tracks training cross-entropy, and the final frame reports the separate official-test score. The recorded model reached 98.21% test accuracy; this is one run, not a guaranteed score or proof that one architecture always wins.
+Each frame is one new post-batch state: 2,400 frames at 24 fps make a 100-second local movie. Explanations overlay advancing states without held frames. Playback time is not training runtime; differences between episodes are not an architecture-only benchmark.
 
-One frame equals one completed 100-image batch: 2,400 distinct states at 24 fps make 100 seconds. The held-out digit illustrates the current model, not the whole training batch. Guides overlay advancing states, without held intro/outro frames. Playback duration is not training runtime.
+Original ambient music: Pattern Lights, made with additive synthesis and no borrowed recordings.
 
-Original ambient music: Pattern Lights, an original additive-synthesis score with no borrowed recordings.
-
-TRAINING NOTEBOOK
-Explore the architecture, feature-map shapes, training loop, final test loss and confusion matrix:
-https://github.com/DrSeyyed/Visualize-NN/blob/main/episode-02-mnist-cnn/training.ipynb
+Code, training details and confusion matrix:
+GitHub repository: DrSeyyed/Visualize-NN
+Folder: episode-02-mnist-cnn
+Notebook: training.ipynb

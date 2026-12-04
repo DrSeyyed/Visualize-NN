@@ -96,12 +96,43 @@ SCORE_PROFILES = {
         "pad_attack": 3.4, "pad_release": 4.2, "detune_cents": 4.3,
         "bass_gain": .032,
     },
+    6: {
+        "title": "Clearing Skies", "character": "warm, gently resolving with soft bells",
+        "seed": 606, "chord_seconds": 14.5,
+        # Suspended G opens into Em9 / Cmaj9 / Am9, then D9sus resolves
+        # through G6/9 to a settled G6: a gradual clearing, rather than a loop.
+        "chords": ((43, 50, 55, 57, 60), (40, 47, 54, 55, 62),
+                   (48, 55, 59, 62, 64), (45, 52, 55, 59, 60),
+                   (50, 57, 60, 64, 67), (43, 50, 57, 59, 64),
+                   (43, 50, 55, 59, 64)),
+        "bell_pattern": (1, 3, 4, 2, 4, 3, 1, 2, 0, 3),
+        "bell_rhythm": (3., 2., 2.75, 3.25, 2.5),
+        "bell_duration": 5.2, "bell_decay": 2.3, "bell_release": 1.2,
+        "bell_partials": (.105, .012), "bell_gain": .036,
+        "bell_delays": (.56, 1.12), "pulse_period": 2.2,
+        "pad_partials": (.09, .018), "pad_gain": .017,
+        "pad_attack": 4.2, "pad_release": 5.2, "detune_cents": 2.8,
+        "bass_gain": .026,
+    },
+}
+
+# Exact historical provenance, not a blanket exemption for old generators.
+# These five manifests bind the original profiles, generator and audio hashes.
+# Reuse also compares the recorded profile with the CURRENT selected profile.
+# Never rewrite these manifests or regenerate their masters during migration.
+LEGACY_V3_GENERATOR_SHA256 = "4e156f8260ad59d3d77d63fbe8cc4594c0bd1d384d3e6da77e57226a409504fc"
+LEGACY_V3_MANIFEST_SHA256 = {
+    1: "d67dd27c1f8454651baafe691ede6c9136e15543a9e27d667d0b3a8781b82dc7",
+    2: "1645f5ea4d67ec21845b0f10a14063b86432a1597ff338413d378eda3aea891d",
+    3: "7a8de2c58a2c9f8a6788869dac584d3c23bc2f7a035c9b5403eeff8796da53e8",
+    4: "299402078123fd31ea60411a3d642ecae44545a429dcb5f1871f61881383e5ca",
+    5: "ea033d923ccdd71c44a6fe131ec6439956482b1e03d34580c1c5bc50b6cc8a06",
 }
 
 
 def score_profile(episode):
     if not isinstance(episode, int) or isinstance(episode, bool) or episode not in SCORE_PROFILES:
-        raise ValueError("Choose an episode number from 1 through 5.")
+        raise ValueError("Choose an episode number from 1 through 6.")
     return SCORE_PROFILES[episode]
 
 
@@ -278,8 +309,19 @@ def create_master_audio(destination, episode=1):
         if not manifest_path.is_file():
             raise FileExistsError("Existing master has no provenance manifest; choose another path.")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        if (manifest.get("episode") != episode or
-                manifest.get("generator_sha256") != fingerprint or
+        legacy_match = (
+            episode in LEGACY_V3_MANIFEST_SHA256 and
+            manifest.get("generator_sha256") == LEGACY_V3_GENERATOR_SHA256 and
+            file_hash(manifest_path) == LEGACY_V3_MANIFEST_SHA256[episode]
+        )
+        expected = {
+            "episode": episode, "title": profile["title"], "character": profile["character"],
+            "composition": json.loads(json.dumps(profile)), "revision": 3,
+            "duration_seconds": DURATION, "sample_rate": RATE,
+            "channels": 2, "codec": "AAC", "target_kbps": 256,
+        }
+        if (any(manifest.get(key) != value for key, value in expected.items()) or
+                not (manifest.get("generator_sha256") == fingerprint or legacy_match) or
                 manifest.get("audio_sha256") != file_hash(destination)):
             raise FileExistsError("Existing master differs from the generator; choose another master path.")
         verify_audio(destination)
@@ -376,6 +418,7 @@ EPISODE_FILMS = (
     ("episode-03-mnist-resnet", "mnist_resnet_connections_100s.mp4"),
     ("episode-04-mnist-kan", "mnist_kan_connections_100s.mp4"),
     ("episode-05-mnist-chaotic", "mnist_chaotic_connections_100s.mp4"),
+    ("episode-06-mnist-autoencoder", "mnist_autoencoder_connections_100s_4k.mp4"),
 )
 
 
@@ -385,7 +428,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="Create a different original soundtrack for each episode.")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--episode", type=int, choices=range(1, 6), help="Composition for a single film (default: 1).")
+    parser.add_argument("--episode", type=int, choices=range(1, 7), help="Composition for a single film (default: 1).")
     parser.add_argument("--master", type=Path, help="Optional master path for single-film use only.")
     args = parser.parse_args()
     if args.all and (args.source or args.output or args.master or args.episode is not None):
@@ -410,8 +453,8 @@ def main():
         audio_hashes.append(stream_hash(ffmpeg, master, "0:a:0"))
         create_audio_version(source, destination, master, episode=episode)
     if args.all:
-        assert len(set(audio_hashes)) == 5, "Each episode must have a distinct audio stream."
-        print("VERIFIED: five different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
+        assert len(set(audio_hashes)) == len(EPISODE_FILMS), "Each episode must have a distinct audio stream."
+        print("VERIFIED: six different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
 
 
 if __name__ == "__main__":

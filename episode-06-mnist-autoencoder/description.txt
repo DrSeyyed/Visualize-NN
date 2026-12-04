@@ -1,0 +1,25 @@
+Watch a denoising autoencoder learn to repair MNIST handwritten digits, with real weights changing after every training batch.
+
+THE ALGORITHM
+The encoder compresses 784 noisy pixels through 32 neurons into a 16-value representation. The decoder expands this through 32 neurons back to 784 reconstructed pixels. Hidden layers use ReLU; the final sigmoid keeps reconstructed intensities between 0 and 1. There are 52,064 trainable parameters: 51,200 weights and 864 biases.
+
+Training adds fresh Gaussian noise with standard deviation 0.35, then clips the image to [0, 1]. The target is the original clean image. Mean squared error (MSE) measures pixel differences, and Adam updates the network at learning rate 0.001. Digit labels are not training targets: this model repairs pixels rather than classifying digits.
+
+READING THE MOVIE
+Compare the noisy input, clean target and reconstruction. The clean target is shown for reference; it is not fed to the network. The 16 bottleneck activities show its compressed representation, not digit probabilities.
+
+Cyan/coral curves are positive/negative learned weights. Bend shows absolute weight. Curve brightness combines weight magnitude with an extra boost for changes since the preceding batch. Node brightness reflects activity for the displayed noisy input. Scales stay fixed throughout the run.
+
+Live MSE is measured on a fixed 256-image validation monitor with fixed noise. Best is its running minimum, so lower is better. Gold dots show full-validation checks on 6,000 images. The training-loss curve is separate. The final frame reports official-test reconstruction error and the noisy-input baseline, not classification accuracy. Denoising does not guarantee recovery of every ambiguous digit or preservation of every small stroke.
+
+DATA AND TIMING
+Training uses 54,000 images and reserves 6,000 for validation. Exactly 2,400 full batches of 100 give 240,000 presentations through shuffled passes. Validation and the official 10,000 test images never update parameters. Validation/test corruptions are fixed independently of training noise.
+
+One frame is one fresh post-batch state: 2,400 frames at 24 fps make a 100-second local movie. The same held-out probe stays visible for one second while 24 different batch states advance; it is not the whole training batch. Explanations never pause or repeat model states. Playback time is not training runtime.
+
+Original ambient music: Clearing Skies, made with additive synthesis and no borrowed recordings.
+
+Code, training details and reconstruction examples:
+GitHub repository: DrSeyyed/Visualize-NN
+Folder: episode-06-mnist-autoencoder
+Notebook: training.ipynb

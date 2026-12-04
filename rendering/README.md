@@ -1,0 +1,46 @@
+# Native 4K production
+
+These adapters replay the existing trusted local training caches. They do not
+download data, train a new model or upscale an existing video. Episodes 01--05
+use their local `code/` replay modules, notebooks and `verified_run` caches.
+Episode 06 uses its public [autoencoder implementation](../episode-06-mnist-autoencoder/autoencoder.py)
+and an ignored local run cache.
+
+Every film uses 2,400 different post-batch checkpoints, 100 images per batch,
+24 fps and 100 seconds. Fonts and vectors are rasterized on a 3840 x 2160
+canvas. Curves use native-resolution masks and slightly thicker strokes. The
+original per-episode ambient AAC stream is copied without re-encoding.
+
+Preview first, middle and last frames in a temporary QA directory:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -m rendering.render_4k --episodes 1 2 3 4 5 --preview
+~~~
+
+Render all five production movies:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -m rendering.render_4k --episodes 1 2 3 4 5
+~~~
+
+Exports use H.264 High, a 40 Mbps target, 4:2:0 BT.709 limited-range video and
+fast-start MP4. Existing movies are never overwritten. The output name ends
+in `_4k_ambient_unique.mp4`; no test wording is drawn into production frames.
+Each episode's ignored code folder receives a verification report with frame,
+audio, cache and output hashes. Old local movies stay unchanged.
+
+For [Episode 06](../episode-06-mnist-autoencoder/README.md), train/reuse its saved
+run and generate its audio master first. Then preview with `--episodes 6 --preview`
+and render with `--episodes 6 --silent-master`. The latter also copies a silent
+4K master without re-encoding the video. Episode 06 shows reconstruction error
+and its running minimum, never a fabricated classification accuracy.
+
+The [YouTube plan](../youtube/upload_plan.json) selects these 4K versions and
+the normal episode title/description files. Uploads remain Private; rendering
+does not upload, publish, delete or modify existing YouTube videos.
+
+Run focused checks:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -m unittest rendering.test_native -v
+~~~

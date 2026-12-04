@@ -21,6 +21,8 @@ mnist_data/
 /episode-04-mnist-kan/video/
 /episode-05-mnist-chaotic/code/
 /episode-05-mnist-chaotic/video/
+/episode-06-mnist-autoencoder/code/
+/episode-06-mnist-autoencoder/video/
 /audio/generated/
 
 # Never commit YouTube OAuth credentials or local upload state.

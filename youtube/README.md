@@ -1,6 +1,6 @@
 # Private YouTube uploads
 
-The local uploader is prepared for the five latest `_ambient_unique.mp4` films, using each episode's current title and description files. No arguments means an entirely offline preview; live access requires your own Google authorization.
+The local uploader is prepared for the six native `_4k_ambient_unique.mp4` production films, using each episode's current title (ending in 4K) and description files. Render them with the [4K workflow](../rendering/README.md) first. No arguments means an entirely offline preview; live access requires your own Google authorization.
 
 This tool only creates **Private** videos. It does not publish, schedule releases, send subscriber notifications, delete videos or edit existing uploads. It verifies the authorized channel against an explicitly confirmed channel ID before sending media.
 
@@ -31,7 +31,7 @@ Install the dependencies in your selected virtual environment:
 
 Review [upload_plan.json](upload_plan.json), all title/description files, category 27 (Education), and the audience declaration. The current general-purpose technical videos are configured with `made_for_kids: false`; verify that this is appropriate for the actual intended audience before uploading. The helper validates YouTube's [title/description limits](https://developers.google.com/youtube/data/reference/rest/v3/videos), input paths and file hashes.
 
-The prepared descriptions include GitHub notebook URLs. Confirm those links resolve to the version you intend viewers to use before publishing anything later. The uploader does not commit or push source code.
+The prepared descriptions identify the GitHub repository, episode folder and notebook in plain text, so viewers can find the code even when YouTube does not enable clickable external links. Confirm that the named source is available before publishing anything later. The uploader does not commit or push source code.
 
 ### 2. Authorize: no uploads
 
@@ -52,9 +52,45 @@ Offline access allows token refresh without another browser step while authoriza
 & '.\.venv\Scripts\python.exe' '.\youtube\upload_videos.py' --upload
 ~~~
 
+To upload only Episode 06 without touching earlier episodes:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' '.\youtube\upload_videos.py' --upload --episodes 6
+~~~
+
 `--upload` is the explicit authorization to transmit the selected files to the confirmed channel. It uses 8 MiB resumable chunks and bounded client-library retries. Each returned video ID is saved before metadata readback. The helper verifies the channel, Private visibility and upload/processing status, then prints its YouTube link. YouTube processing may still be in progress; the link is not a promise that transcoding has finished. API quotas, channel upload limits and platform checks still apply; consult the [current API reference](https://developers.google.com/youtube/data/reference/rest/v3/videos/insert) rather than relying on a fixed quota estimate.
 
 The uploaded-file ledger skips already completed content for the same channel, even if a local title changes. It does **not** silently update that video's metadata or upload a second copy. One OS-level lock prevents two local upload processes using the same private directory from racing.
+
+## Update existing descriptions
+
+The separate [description helper](update_descriptions.py) changes only descriptions
+of existing uploads identified by the private upload ledger. Its read-only preview
+checks the live channel and preserves current titles, tags, languages and visibility:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' '.\youtube\update_descriptions.py' --channel-id UCtI6UERI8D1DAF1T2rX9Q1w
+~~~
+
+Editing requires Google's `youtube.force-ssl` management permission, which the
+upload/read-only token does not grant. Authorize it explicitly in your browser:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' '.\youtube\update_descriptions.py' --authorize --channel-id UCtI6UERI8D1DAF1T2rX9Q1w
+~~~
+
+The editing token is saved separately outside the repository. Authorization alone
+does not change videos. Then apply the local description files:
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' '.\youtube\update_descriptions.py' --apply --channel-id UCtI6UERI8D1DAF1T2rX9Q1w
+~~~
+
+The helper backs up live metadata privately before updating, sends only the
+`snippet` part, and reads every changed video back. It never uploads, deletes,
+publishes or changes visibility. Older ledger IDs no longer returned by YouTube
+are skipped, not recreated. Google grants broader management capability than
+description-only editing; this helper uses it only for the described operation.
 
 ## Interrupted uploads and duplicate protection
 
@@ -71,7 +107,7 @@ Recovery checks ownership and Private visibility but cannot compare remote video
 
 ## Verification performed here
 
-The real five-file offline preview passes. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
+The six-file offline preview validates current local films and metadata. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
 
 ~~~powershell
 & '.\.venv\Scripts\python.exe' -m unittest discover -s youtube -p 'test_upload_videos.py' -v
