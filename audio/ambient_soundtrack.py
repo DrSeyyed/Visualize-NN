@@ -114,10 +114,28 @@ SCORE_PROFILES = {
         "pad_attack": 4.2, "pad_release": 5.2, "detune_cents": 2.8,
         "bass_gain": .026,
     },
+    7: {
+        "title": "Prismatic Letters", "character": "clear, intimate and softly tessellated",
+        "seed": 707, "chord_seconds": 12.5,
+        # A small alphabet of bell cells passes across eight different tiles:
+        # Dmaj9 / Bm11 / Gmaj9#11 / F#m11 / Em9 / A6/9 / Gmaj13 / D6/9.
+        "chords": ((50, 57, 61, 64, 66), (47, 54, 57, 61, 64),
+                   (43, 50, 57, 61, 66), (42, 49, 57, 59, 64),
+                   (40, 47, 54, 55, 62), (45, 52, 59, 61, 66),
+                   (43, 50, 54, 59, 64), (50, 57, 59, 64, 66)),
+        "bell_pattern": (2, 3, 1, 2, 4, 3, 2, 0, 1, 4, 2, 1),
+        "bell_rhythm": (1.25, 1.75, 3.5, 1.25, 2.25, 4.),
+        "bell_duration": 4.6, "bell_decay": 1.95, "bell_release": 1.1,
+        "bell_partials": (.075, .008), "bell_gain": .033,
+        "bell_delays": (.625, 1.25), "pulse_period": 2.625,
+        "pad_partials": (.075, .012), "pad_gain": .017,
+        "pad_attack": 3.6, "pad_release": 4.6, "detune_cents": 2.1,
+        "bass_gain": .024,
+    },
 }
 
 # Exact historical provenance, not a blanket exemption for old generators.
-# These five manifests bind the original profiles, generator and audio hashes.
+# These six manifests bind the original profiles, generators and audio hashes.
 # Reuse also compares the recorded profile with the CURRENT selected profile.
 # Never rewrite these manifests or regenerate their masters during migration.
 LEGACY_V3_GENERATOR_SHA256 = "4e156f8260ad59d3d77d63fbe8cc4594c0bd1d384d3e6da77e57226a409504fc"
@@ -127,12 +145,17 @@ LEGACY_V3_MANIFEST_SHA256 = {
     3: "7a8de2c58a2c9f8a6788869dac584d3c23bc2f7a035c9b5403eeff8796da53e8",
     4: "299402078123fd31ea60411a3d642ecae44545a429dcb5f1871f61881383e5ca",
     5: "ea033d923ccdd71c44a6fe131ec6439956482b1e03d34580c1c5bc50b6cc8a06",
+    6: "503aeab42f15c066fb547347dfa691eda2c2cbfcc6395bae4353e897e9cc7080",
+}
+HISTORICAL_V3_GENERATOR_SHA256 = {
+    **dict.fromkeys(range(1, 6), LEGACY_V3_GENERATOR_SHA256),
+    6: "9ba702efd23add3330ac3dc6d0cd20d4cc2c1380e39c934a8fefc8a77f951845",
 }
 
 
 def score_profile(episode):
     if not isinstance(episode, int) or isinstance(episode, bool) or episode not in SCORE_PROFILES:
-        raise ValueError("Choose an episode number from 1 through 6.")
+        raise ValueError("Choose an episode number from 1 through 7.")
     return SCORE_PROFILES[episode]
 
 
@@ -294,10 +317,81 @@ def verify_audio(path):
     return {
         "decoded_seconds": len(samples) / RATE,
         "peak_dbfs": float(20 * np.log10(np.max(np.abs(samples)))),
+        "rms": rms(samples),
         "middle_rms": middle, "start_rms": first, "end_rms": last,
+        "start_edge_peak": float(np.abs(samples[:100]).max()),
+        "end_edge_peak": float(np.abs(samples[-100:]).max()),
+        "max_first_difference": float(np.abs(np.diff(values, axis=0)).max()),
         "max_second_difference": float(curvature.max()),
         "p99_second_difference": float(np.quantile(curvature, .99)),
     }
+
+
+def waveform_metrics(samples):
+    """Measure the actual waveform, including quiet edges and sharp changes."""
+    values = samples.astype(np.float64)
+    rms = lambda part: float(np.sqrt(np.mean(part ** 2)))
+    curvature = np.abs(values[2:] - 2 * values[1:-1] + values[:-2]).max(axis=1)
+    return {
+        "seconds": len(samples) / RATE,
+        "peak_dbfs": float(20 * np.log10(np.abs(values).max())),
+        "rms": rms(values), "middle_rms": rms(values[45 * RATE:55 * RATE]),
+        "start_rms": rms(values[:RATE // 4]), "end_rms": rms(values[-RATE // 4:]),
+        "start_edge_peak": float(np.abs(values[:100]).max()),
+        "end_edge_peak": float(np.abs(values[-100:]).max()),
+        "max_first_difference": float(np.abs(np.diff(values, axis=0)).max()),
+        "max_second_difference": float(curvature.max()),
+        "p99_second_difference": float(np.quantile(curvature, .99)),
+    }
+
+
+def presentation_timing(path):
+    """Read exact MP4 movie ticks; decoded AAC padding is not presentation time."""
+    data = Path(path).read_bytes()
+
+    def boxes(first, end):
+        while first + 8 <= end:
+            size = int.from_bytes(data[first:first + 4], "big")
+            kind = data[first + 4:first + 8]
+            header = 8
+            if size == 1:
+                header = 16
+                size = int.from_bytes(data[first + 8:first + 16], "big")
+            elif size == 0:
+                size = end - first
+            if size < header or first + size > end:
+                raise ValueError("Invalid MP4 box bounds.")
+            yield kind, first + header, first + size
+            first += size
+
+    for kind, first, end in boxes(0, len(data)):
+        if kind != b"moov":
+            continue
+        for child, start, _ in boxes(first, end):
+            if child == b"mvhd":
+                version = data[start]
+                if version not in (0, 1):
+                    raise ValueError("Unsupported MP4 movie-header version.")
+                offset = start + (20 if version == 1 else 12)
+                scale = int.from_bytes(data[offset:offset + 4], "big")
+                ticks = int.from_bytes(data[offset + 4:offset + (12 if version == 1 else 8)], "big")
+                if scale <= 0 or ticks != DURATION * scale:
+                    raise ValueError("MP4 presentation must be exactly 100 seconds.")
+                return {"timescale": scale, "duration_ticks": ticks, "seconds": ticks / scale}
+    raise ValueError("Missing MP4 movie header.")
+
+
+def measure_loudness(path):
+    """EBU R128 integrated loudness and oversampled true peak from decoded AAC."""
+    result = run([
+        imageio_ffmpeg.get_ffmpeg_exe(), "-hide_banner", "-nostdin", "-i", str(path),
+        "-map", "0:a:0", "-af", "loudnorm=I=-20:TP=-2:LRA=8:print_format=json",
+        "-f", "null", "-",
+    ])
+    report = json.loads(result.stderr[result.stderr.rfind("{"):result.stderr.rfind("}") + 1])
+    return {"integrated_lufs": float(report["input_i"]),
+            "true_peak_dbtp": float(report["input_tp"]),
+            "range_lu": float(report["input_lra"])}
 
 
 def create_master_audio(destination, episode=1):
@@ -311,7 +405,7 @@ def create_master_audio(destination, episode=1):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         legacy_match = (
             episode in LEGACY_V3_MANIFEST_SHA256 and
-            manifest.get("generator_sha256") == LEGACY_V3_GENERATOR_SHA256 and
+            manifest.get("generator_sha256") == HISTORICAL_V3_GENERATOR_SHA256[episode] and
             file_hash(manifest_path) == LEGACY_V3_MANIFEST_SHA256[episode]
         )
         expected = {
@@ -330,12 +424,7 @@ def create_master_audio(destination, episode=1):
     if manifest_path.exists():
         raise FileExistsError(manifest_path)
     score = synthesize_score(episode=episode)
-    waveform = score.astype(np.float64)
-    curvature = np.abs(waveform[2:] - 2 * waveform[1:-1] + waveform[:-2]).max(axis=1)
-    source_metrics = {
-        "max_second_difference": float(curvature.max()),
-        "p99_second_difference": float(np.quantile(curvature, .99)),
-    }
+    source_metrics = waveform_metrics(score)
     destination.parent.mkdir(parents=True, exist_ok=True)
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     with tempfile.TemporaryDirectory(prefix=".ambient-master-", dir=destination.parent) as folder:
@@ -352,8 +441,14 @@ def create_master_audio(destination, episode=1):
         ]
         subprocess.run(command, input=score.astype("<f4", copy=False).tobytes(),
                        capture_output=True, check=True)
-        del score, waveform, curvature
+        del score
         metrics = verify_audio(candidate)
+        timing = presentation_timing(candidate)
+        loudness = measure_loudness(candidate)
+        if not (-21 <= loudness["integrated_lufs"] <= -19 and loudness["true_peak_dbtp"] < -2):
+            raise ArithmeticError("Encoded master must meet loudness and true-peak headroom targets.")
+        if file_hash(Path(__file__).resolve()) != fingerprint:
+            raise RuntimeError("Generator changed during encoding; freeze the source before generating.")
         if destination.exists():
             raise FileExistsError(destination)
         candidate.rename(destination)
@@ -365,6 +460,7 @@ def create_master_audio(destination, episode=1):
         "provenance": f'Original additive synthesis, seed {profile["seed"]}. No third-party audio samples or recordings.',
         "repairs": ["Smooth periodic bass envelope", "Cosine-tapered bell releases", "Float32 encoder input"],
         "source_metrics": source_metrics, "decoded_metrics": metrics,
+        "presentation": timing, "loudness": loudness,
     }
     # Generated provenance data, not source code.
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
@@ -419,6 +515,7 @@ EPISODE_FILMS = (
     ("episode-04-mnist-kan", "mnist_kan_connections_100s.mp4"),
     ("episode-05-mnist-chaotic", "mnist_chaotic_connections_100s.mp4"),
     ("episode-06-mnist-autoencoder", "mnist_autoencoder_connections_100s_4k.mp4"),
+    ("episode-07-mnist-vqvae", "mnist_vqvae_connections_100s_4k.mp4"),
 )
 
 
@@ -428,7 +525,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="Create a different original soundtrack for each episode.")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--episode", type=int, choices=range(1, 7), help="Composition for a single film (default: 1).")
+    parser.add_argument("--episode", type=int, choices=range(1, 8), help="Composition for a single film (default: 1).")
     parser.add_argument("--master", type=Path, help="Optional master path for single-film use only.")
     args = parser.parse_args()
     if args.all and (args.source or args.output or args.master or args.episode is not None):
@@ -454,7 +551,7 @@ def main():
         create_audio_version(source, destination, master, episode=episode)
     if args.all:
         assert len(set(audio_hashes)) == len(EPISODE_FILMS), "Each episode must have a distinct audio stream."
-        print("VERIFIED: six different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
+        print("VERIFIED: seven different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
 
 
 if __name__ == "__main__":

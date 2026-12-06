@@ -1,11 +1,37 @@
 """Focused checks for silent-master copying; no real movies are touched."""
 from pathlib import Path
+import sys
 from types import SimpleNamespace
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import torch
 
 from rendering import render_4k
+
+
+class EpisodeSelectionTests(unittest.TestCase):
+    def test_episode_seven_uses_its_vqvae_adapter_and_exact_frame_schedule(self):
+        checkpoints = [
+            {'step': step, 'batch_size': 100, 'images_seen': step * 100}
+            for step in range(2401)
+        ]
+        expected = {'checkpoints': checkpoints}
+        loader = Mock(return_value=expected)
+        module = SimpleNamespace(load_renderer=loader)
+        with patch.dict(sys.modules, {'rendering.adapters_vqvae': module}):
+            actual = render_4k.load_renderer(7)
+        self.assertIs(actual, expected)
+        loader.assert_called_once_with(render_4k.ROOT, 7)
+        self.assertEqual(render_4k.EPISODES[7],
+                         ('episode-07-mnist-vqvae', 'mnist_vqvae_connections_100s'))
+
+    def test_episode_seven_rejects_an_incomplete_adapter_schedule(self):
+        loader = Mock(return_value={'checkpoints': []})
+        with patch.dict(sys.modules, {'rendering.adapters_vqvae': SimpleNamespace(load_renderer=loader)}):
+            with self.assertRaises(AssertionError):
+                render_4k.load_renderer(7)
 
 
 class SilentMasterTests(unittest.TestCase):

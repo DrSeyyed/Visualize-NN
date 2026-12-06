@@ -1,6 +1,6 @@
 # Private YouTube uploads
 
-The local uploader is prepared for the six native `_4k_ambient_unique.mp4` production films, using each episode's current title (ending in 4K) and description files. Render them with the [4K workflow](../rendering/README.md) first. No arguments means an entirely offline preview; live access requires your own Google authorization.
+The local uploader is prepared for the seven native `_4k_ambient_unique.mp4` production films, using each episode's current title (ending in 4K) and description files. Render them with the [4K workflow](../rendering/README.md) first. No arguments means an entirely offline preview; live access requires your own Google authorization.
 
 This tool only creates **Private** videos. It does not publish, schedule releases, send subscriber notifications, delete videos or edit existing uploads. It verifies the authorized channel against an explicitly confirmed channel ID before sending media.
 
@@ -52,10 +52,10 @@ Offline access allows token refresh without another browser step while authoriza
 & '.\.venv\Scripts\python.exe' '.\youtube\upload_videos.py' --upload
 ~~~
 
-To upload only Episode 06 without touching earlier episodes:
+To upload only Episode 07 without touching earlier episodes:
 
 ~~~powershell
-& '.\.venv\Scripts\python.exe' '.\youtube\upload_videos.py' --upload --episodes 6
+& '.\.venv\Scripts\python.exe' '.\youtube\upload_videos.py' --upload --episodes 7
 ~~~
 
 `--upload` is the explicit authorization to transmit the selected files to the confirmed channel. It uses 8 MiB resumable chunks and bounded client-library retries. Each returned video ID is saved before metadata readback. The helper verifies the channel, Private visibility and upload/processing status, then prints its YouTube link. YouTube processing may still be in progress; the link is not a promise that transcoding has finished. API quotas, channel upload limits and platform checks still apply; consult the [current API reference](https://developers.google.com/youtube/data/reference/rest/v3/videos/insert) rather than relying on a fixed quota estimate.
@@ -107,7 +107,7 @@ Recovery checks ownership and Private visibility but cannot compare remote video
 
 ## Verification performed here
 
-The six-file offline preview validates current local films and metadata. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
+The seven-file offline preview validates current local films and metadata. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
 
 ~~~powershell
 & '.\.venv\Scripts\python.exe' -m unittest discover -s youtube -p 'test_upload_videos.py' -v

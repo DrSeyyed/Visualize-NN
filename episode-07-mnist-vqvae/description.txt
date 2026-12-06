@@ -1,0 +1,24 @@
+Watch a small MNIST VQ-VAE learn a visual alphabet: a 7x7 grid selects from 32 shared learned vectors, and a convolutional decoder reconstructs the clean input image.
+
+This educational episode implements the established VQ-VAE method, not novel research. The encoder uses two stride-2 convolutions and an eight-channel projection. At each of 49 locations it selects the nearest of 32 eight-dimensional embeddings. Two transposed convolutions reconstruct 28x28 pixels. The model has 11,337 trainable parameters.
+
+The objective combines reconstruction MSE, codebook loss, and a 0.25-weighted commitment loss. A straight-through estimator sends reconstruction gradients to the encoder without inventing a gradient through argmin. Training is clean-to-clean, with no denoising, codebook resets, dead-code replacement, prior, or unconditional generation. Digit labels are used only to select fixed inspection examples.
+
+The single seed-42 run uses Adam at learning rate 0.001, 54,000 training images, 6,000 validation images, and exactly 2,400 full batches of 100. There are 240,000 image presentations and 2,400 fresh post-batch states for the 24 fps, 100-second native-4K film contract. The 10,000 official test images are evaluated after the predetermined final update. There is no best-checkpoint selection or retry to choose a prettier result.
+
+Measured final validation MSE: 0.00610255. Official test MSE: 0.00593291; PSNR: 22.2673 dB; code usage: 32/32; perplexity: 11.2827. Usage is concentrated: codes 3 and 25 account for 57.89% of test selections. Training and measurement took 67.517 seconds on CPU. All 27 numerical and cache tests passed, including independent recomputation of every full-validation score and the complete test metrics.
+
+Reconstruction error is not classification accuracy. Small pixel errors can still blur or alter strokes. Code IDs are not digit classes, shared codes are not guaranteed human-readable strokes, and embeddings are latent vectors rather than literal pixel patches. Colors identify code rows only. Usage and perplexity are not quality scores.
+
+Reading the visuals: the 11,008 curves each represent one unique shared kernel coefficient, not every spatial use. Cyan/coral indicate positive/negative weights; bend shows magnitude, and brightness combines magnitude with change since the previous batch. The codebook appears separately as a 32x8 signed-component heatmap; 73 biases have their own cells. Live/Best MSE use the fixed 256-image monitor, gold markers show full validation every 120 batches, and total-objective EMA includes the codebook and commitment losses. Each held-out probe stays visible for 24 frames while 24 fresh batch states advance.
+
+Original soundtrack: Prismatic Letters, composed for this episode.
+
+The raw fixed-width index budget is 49x5 = 245 bits per image. It excludes the learned dictionary, encoder/decoder, container overhead and actual bitstream coding, so it is not an actual compression ratio or lossless-compression claim.
+
+Method reference: https://arxiv.org/html/1711.00937v2 (equation 3)
+
+Repository owner: DrSeyyed
+Repository: Visualize-NN
+Folder: episode-07-mnist-vqvae
+Notebook: episode-07-mnist-vqvae/training.ipynb

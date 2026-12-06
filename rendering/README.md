@@ -5,6 +5,8 @@ download data, train a new model or upscale an existing video. Episodes 01--05
 use their local `code/` replay modules, notebooks and `verified_run` caches.
 Episode 06 uses its public [autoencoder implementation](../episode-06-mnist-autoencoder/autoencoder.py)
 and an ignored local run cache.
+Episode 07 follows the same protocol with its public [VQ-VAE implementation](../episode-07-mnist-vqvae/vqvae.py)
+and a separately verified local run.
 
 Every film uses 2,400 different post-batch checkpoints, 100 images per batch,
 24 fps and 100 seconds. Fonts and vectors are rasterized on a 3840 x 2160
@@ -34,6 +36,13 @@ run and generate its audio master first. Then preview with `--episodes 6 --previ
 and render with `--episodes 6 --silent-master`. The latter also copies a silent
 4K master without re-encoding the video. Episode 06 shows reconstruction error
 and its running minimum, never a fabricated classification accuracy.
+
+For [Episode 07](../episode-07-mnist-vqvae/README.md), train/reuse the VQ-VAE run
+and generate its separate soundtrack first. Preview using `--episodes 7 --preview`,
+then export using `--episodes 7 --silent-master`. The code-grid colors stay tied
+to fixed dictionary indices, not digit labels; codebook vectors are shown as
+learned components rather than fabricated image patches. Code usage and perplexity
+describe utilization, not reconstruction quality or classification accuracy.
 
 The [YouTube plan](../youtube/upload_plan.json) selects these 4K versions and
 the normal episode title/description files. Uploads remain Private; rendering

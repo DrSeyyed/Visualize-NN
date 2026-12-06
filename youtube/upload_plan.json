@@ -47,6 +47,12 @@
       "video": "episode-06-mnist-autoencoder/video/mnist_autoencoder_connections_100s_4k_ambient_unique.mp4",
       "title_file": "episode-06-mnist-autoencoder/title.txt",
       "description_file": "episode-06-mnist-autoencoder/description.txt"
+    },
+    {
+      "episode": 7,
+      "video": "episode-07-mnist-vqvae/video/mnist_vqvae_connections_100s_4k_ambient_unique.mp4",
+      "title_file": "episode-07-mnist-vqvae/title.txt",
+      "description_file": "episode-07-mnist-vqvae/description.txt"
     }
   ]
 }
