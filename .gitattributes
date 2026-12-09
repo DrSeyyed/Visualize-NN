@@ -1,0 +1,10 @@
+# Provenance manifests hash complete source bytes. Preserve those bytes on
+# checkout instead of applying a platform-dependent line-ending conversion.
+episode-08-mnist-diffusion/*.py -text
+episode-08-mnist-diffusion/*.ipynb -text whitespace=cr-at-eol
+audio/ambient_soundtrack.py -text
+rendering/*.py -text
+film_standard.json -text
+# These two historical, hash-pinned sources retain their original final blanks.
+episode-08-mnist-diffusion/four_attention_unet.py whitespace=-blank-at-eof
+episode-08-mnist-diffusion/four_global_identity.py whitespace=-blank-at-eof

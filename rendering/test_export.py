@@ -12,6 +12,26 @@ from rendering import render_4k
 
 
 class EpisodeSelectionTests(unittest.TestCase):
+    def test_episode_eight_uses_its_diffusion_adapter_and_exact_frame_schedule(self):
+        checkpoints = [
+            {'step': step, 'batch_size': 100, 'images_seen': step * 100}
+            for step in range(2401)
+        ]
+        expected = {'checkpoints': checkpoints, 'workers': 1}
+        loader = Mock(return_value=expected)
+        with patch.dict(sys.modules, {'rendering.adapters_diffusion': SimpleNamespace(load_renderer=loader)}):
+            actual = render_4k.load_renderer(8)
+        self.assertIs(actual, expected)
+        loader.assert_called_once_with(render_4k.ROOT, 8)
+        self.assertEqual(render_4k.EPISODES[8],
+                         ('episode-08-mnist-diffusion', 'mnist_diffusion_connections_100s'))
+
+    def test_episode_eight_rejects_an_incomplete_adapter_schedule(self):
+        loader = Mock(return_value={'checkpoints': []})
+        with patch.dict(sys.modules, {'rendering.adapters_diffusion': SimpleNamespace(load_renderer=loader)}):
+            with self.assertRaises(AssertionError):
+                render_4k.load_renderer(8)
+
     def test_episode_seven_uses_its_vqvae_adapter_and_exact_frame_schedule(self):
         checkpoints = [
             {'step': step, 'batch_size': 100, 'images_seen': step * 100}

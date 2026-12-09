@@ -1,0 +1,30 @@
+Watch a Transformer Learn Handwritten 4s | Masked Diffusion | 4K
+
+A small Transformer learns to generate different handwritten 4s from MNIST.
+Each image has 16 gray levels. During training, random pixels are replaced with
+a MASK token; the model learns a categorical distribution for the missing pixels.
+Generation starts completely masked and reveals pixels over 64 sampling steps.
+Revealed pixels stay fixed. No clean digit or class label enters the sampler.
+
+The four-block, four-head Transformer has 864,480 learned parameters. It uses
+196 patches, 128-wide hidden features and continuous time conditioning. Adam
+trains it on all 5,277 training fours; 565 separate fours provide validation.
+There are no pretrained weights or learned image codecs. This is an educational
+absorbing-mask diffusion adaptation, not a new architecture or a full D3PM ELBO.
+
+The native 4K film shows 2,400 real training updates: 100 images per batch,
+one completed batch per frame, 24 fps, exactly 100 seconds. Five reveal stages
+are regenerated for each saved model. The existing 100 random starts rotate
+every 24 frames without sample selection. Step 0 is not encoded.
+
+The 8,192 output-weight curves show signed learned connections; bend and
+brightness encode magnitude. The separate atlas includes all 864,480 parameters.
+Live/Best held-out masked-pixel cross entropy, full-validation checkpoints and
+smoothed training loss are separate measurements. Lower loss is not generation
+accuracy or proof of better-looking digits; imperfect outputs remain visible.
+
+Original sample-free soundtrack: Shapes in the Mist.
+Repository owner: DrSeyyed
+Repository: Visualize-NN
+Folder: episode-08-mnist-diffusion
+Notebook: episode-08-mnist-diffusion/training_masked.ipynb

@@ -1,5 +1,6 @@
 # Python and Jupyter
 .venv/
+.venv-cuda/
 venv/
 __pycache__/
 *.py[cod]
@@ -25,6 +26,8 @@ mnist_data/
 /episode-06-mnist-autoencoder/video/
 /episode-07-mnist-vqvae/code/
 /episode-07-mnist-vqvae/video/
+/episode-08-mnist-diffusion/code/
+/episode-08-mnist-diffusion/video/
 /audio/generated/
 
 # Never commit YouTube OAuth credentials or local upload state.

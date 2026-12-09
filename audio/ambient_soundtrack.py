@@ -132,10 +132,30 @@ SCORE_PROFILES = {
         "pad_attack": 3.6, "pad_release": 4.6, "detune_cents": 2.1,
         "bass_gain": .024,
     },
+    8: {
+        "title": "Shapes in the Mist", "character": "soft, patient and gradually taking form",
+        "seed": 808, "chord_seconds": 10.,
+        # Noise Into Form: ten harmonic windows gather around E-flat.
+        # Ebmaj9 / Cm9 / Abmaj9 / Fm9 / Bb9sus / Gm11 / Ab6/9 /
+        # Bb13sus / Ebmaj9 / Eb6/9. The mist is a metaphor, not a noise layer.
+        "chords": ((51, 58, 62, 65, 67), (48, 55, 58, 62, 63),
+                   (44, 51, 55, 58, 60), (41, 48, 55, 56, 63),
+                   (46, 53, 56, 60, 63), (43, 50, 53, 57, 60),
+                   (44, 51, 53, 58, 60), (46, 53, 56, 63, 67),
+                   (51, 58, 62, 65, 67), (51, 58, 60, 65, 67)),
+        "bell_pattern": (1, 2, 4, 3, 2, 1, 0, 2, 3, 4, 1, 3, 2, 4),
+        "bell_rhythm": (3.25, 1.75, 2.75, 4.25, 2., 3.5, 1.5),
+        "bell_duration": 5., "bell_decay": 2.2, "bell_release": 1.25,
+        "bell_partials": (.065, .006), "bell_gain": .032,
+        "bell_delays": (.70, 1.40), "pulse_period": 3.125,
+        "pad_partials": (.065, .010), "pad_gain": .017,
+        "pad_attack": 4.4, "pad_release": 5., "detune_cents": 1.8,
+        "bass_gain": .023,
+    },
 }
 
 # Exact historical provenance, not a blanket exemption for old generators.
-# These six manifests bind the original profiles, generators and audio hashes.
+# These seven manifests bind the original profiles, generators and audio hashes.
 # Reuse also compares the recorded profile with the CURRENT selected profile.
 # Never rewrite these manifests or regenerate their masters during migration.
 LEGACY_V3_GENERATOR_SHA256 = "4e156f8260ad59d3d77d63fbe8cc4594c0bd1d384d3e6da77e57226a409504fc"
@@ -146,16 +166,18 @@ LEGACY_V3_MANIFEST_SHA256 = {
     4: "299402078123fd31ea60411a3d642ecae44545a429dcb5f1871f61881383e5ca",
     5: "ea033d923ccdd71c44a6fe131ec6439956482b1e03d34580c1c5bc50b6cc8a06",
     6: "503aeab42f15c066fb547347dfa691eda2c2cbfcc6395bae4353e897e9cc7080",
+    7: "842a25b21363aba3687e9a1f2223dbec981e06f5fd6089d134cecc68dc1cd46d",
 }
 HISTORICAL_V3_GENERATOR_SHA256 = {
     **dict.fromkeys(range(1, 6), LEGACY_V3_GENERATOR_SHA256),
     6: "9ba702efd23add3330ac3dc6d0cd20d4cc2c1380e39c934a8fefc8a77f951845",
+    7: "ddd349ad63420323037237efac3b466a0776c637ce17ae1c0c2c28c12e855f96",
 }
 
 
 def score_profile(episode):
     if not isinstance(episode, int) or isinstance(episode, bool) or episode not in SCORE_PROFILES:
-        raise ValueError("Choose an episode number from 1 through 7.")
+        raise ValueError("Choose an episode number from 1 through 8.")
     return SCORE_PROFILES[episode]
 
 
@@ -516,6 +538,7 @@ EPISODE_FILMS = (
     ("episode-05-mnist-chaotic", "mnist_chaotic_connections_100s.mp4"),
     ("episode-06-mnist-autoencoder", "mnist_autoencoder_connections_100s_4k.mp4"),
     ("episode-07-mnist-vqvae", "mnist_vqvae_connections_100s_4k.mp4"),
+    ("episode-08-mnist-diffusion", "mnist_diffusion_connections_100s_4k.mp4"),
 )
 
 
@@ -525,7 +548,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="Create a different original soundtrack for each episode.")
     parser.add_argument("--source", type=Path)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--episode", type=int, choices=range(1, 8), help="Composition for a single film (default: 1).")
+    parser.add_argument("--episode", type=int, choices=range(1, 9), help="Composition for a single film (default: 1).")
     parser.add_argument("--master", type=Path, help="Optional master path for single-film use only.")
     args = parser.parse_args()
     if args.all and (args.source or args.output or args.master or args.episode is not None):
@@ -551,7 +574,7 @@ def main():
         create_audio_version(source, destination, master, episode=episode)
     if args.all:
         assert len(set(audio_hashes)) == len(EPISODE_FILMS), "Each episode must have a distinct audio stream."
-        print("VERIFIED: seven different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
+        print("VERIFIED: eight different original soundtrack streams; all silent and previous sound versions preserved.", flush=True)
 
 
 if __name__ == "__main__":

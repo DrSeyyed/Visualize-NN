@@ -36,7 +36,8 @@ class PreservationTests(unittest.TestCase):
     "3": "a8a51fdfaefa2dc4be35d2e1456b2e3f8422efaa98f65a630438e349421d32b5",
     "4": "04bdaddcfaa2460ef5e9695953b58e04e02c4cae1158070900aba3da61698ca0",
     "5": "65d5430308a883b8b92e3d15f450c278299737677dd7d16433939069ece1dd3c",
-    "6": "9c7e412d59e4ad634fdb15c0e83ac284f6da3e320cc96505cac79d9b05a767bb"
+    "6": "9c7e412d59e4ad634fdb15c0e83ac284f6da3e320cc96505cac79d9b05a767bb",
+    "7": "a1c2939cb308e8bb9c5e4c4276d915727fddc5f23609140c9e1431c8bfd7febc"
 }
         profiles = next(node.value for node in tree.body if isinstance(node, ast.Assign)
                         and any(isinstance(target, ast.Name) and target.id == "SCORE_PROFILES"
@@ -47,7 +48,7 @@ class PreservationTests(unittest.TestCase):
                                  expected[str(key.value)])
 
 
-# Captured before editing the Episode 06 generator: includes the v2 historical pair.
+# Captured before editing the Episode 08 generator: includes the v2 historical pair.
 HISTORICAL_GENERATED_SHA256 = {
     "ambient_clean_v2_100s.json": "d720751e6c0b1c0e5c158a87e7a3a0c637dae67ea96778073f67db90e015a772",
     "ambient_clean_v2_100s.m4a": "0d8f7b91fc395337696fc825ac7ba2437ee1d479994ac911ebf2ad7c340197f6",
@@ -62,7 +63,27 @@ HISTORICAL_GENERATED_SHA256 = {
     "episode_05_ambient_v3_100s.json": "ea033d923ccdd71c44a6fe131ec6439956482b1e03d34580c1c5bc50b6cc8a06",
     "episode_05_ambient_v3_100s.m4a": "e4e82781aabeddb38977852122a689282d7a0545d5d79594f07f6f4207e3fa75",
     "episode_06_ambient_v3_100s.json": "503aeab42f15c066fb547347dfa691eda2c2cbfcc6395bae4353e897e9cc7080",
-    "episode_06_ambient_v3_100s.m4a": "301a65381b2cf28e6960e29aa6e1266cc0e4d9ba44f585f2e5c152df30077713"
+    "episode_06_ambient_v3_100s.m4a": "301a65381b2cf28e6960e29aa6e1266cc0e4d9ba44f585f2e5c152df30077713",
+    "episode_07_ambient_v3_100s.json": "842a25b21363aba3687e9a1f2223dbec981e06f5fd6089d134cecc68dc1cd46d",
+    "episode_07_ambient_v3_100s.m4a": "f52828d8a6dbe853d6ecb330d53f923656898b121a1aa0bf19240ed00dad1608",
+}
+HISTORICAL_GENERATED_BYTES = {
+    "ambient_clean_v2_100s.json": 1024,
+    "ambient_clean_v2_100s.m4a": 3078934,
+    "episode_01_ambient_v3_100s.json": 2352,
+    "episode_01_ambient_v3_100s.m4a": 3078945,
+    "episode_02_ambient_v3_100s.json": 2498,
+    "episode_02_ambient_v3_100s.m4a": 3044316,
+    "episode_03_ambient_v3_100s.json": 2397,
+    "episode_03_ambient_v3_100s.m4a": 3000613,
+    "episode_04_ambient_v3_100s.json": 2459,
+    "episode_04_ambient_v3_100s.m4a": 3164352,
+    "episode_05_ambient_v3_100s.json": 2429,
+    "episode_05_ambient_v3_100s.m4a": 3052929,
+    "episode_06_ambient_v3_100s.json": 2532,
+    "episode_06_ambient_v3_100s.m4a": 3097597,
+    "episode_07_ambient_v3_100s.json": 3366,
+    "episode_07_ambient_v3_100s.m4a": 3131876,
 }
 
 
@@ -94,7 +115,7 @@ class EnvelopeTests(unittest.TestCase):
 
 
 class CompositionTests(unittest.TestCase):
-    def test_original_six_profiles_are_unchanged(self):
+    def test_original_seven_profiles_are_unchanged(self):
         expected = {
             1: "af093382230f47c43c46ba1dcf20452f8aea39fc6fe4dedc8ac31ebd55396d7a",
             2: "2e4b22c0d85b002d9eb2c90372eb6051e5d0c9f17288396f6db7dfefff7049ea",
@@ -102,6 +123,7 @@ class CompositionTests(unittest.TestCase):
             4: "ebad9f54b4cb2e114f7a3e716d9ded5e6b476b36b299ab493592db169ca74cce",
             5: "945873100838f9ee3d3a5eba04e861fd478bff5ea81efc3016c1629a35fe5f9e",
             6: "d6253c56a342951cd7c6edb010fad07782411eb5f3ea75c9d795acf06ed848a4",
+            7: "6c1054079c2c0df3d5d47884ccad7b82927dcc1de1fa8d07392d9447c8c723a1",
         }
         for episode, fingerprint in expected.items():
             with self.subTest(episode=episode):
@@ -109,11 +131,12 @@ class CompositionTests(unittest.TestCase):
                                   separators=(",", ":"), allow_nan=False).encode()
                 self.assertEqual(hashlib.sha256(data).hexdigest(), fingerprint)
 
-    def test_seventh_profile_and_film_mapping(self):
-        self.assertEqual(set(ambient.SCORE_PROFILES), set(range(1, 8)))
+    def test_eighth_profile_and_film_mapping(self):
+        self.assertEqual(set(ambient.SCORE_PROFILES), set(range(1, 9)))
         self.assertEqual(ambient.score_profile(6)["title"], "Clearing Skies")
         self.assertEqual(ambient.score_profile(7)["title"], "Prismatic Letters")
-        self.assertEqual(ambient.default_master_path(7).name, "episode_07_ambient_v3_100s.m4a")
+        self.assertEqual(ambient.score_profile(8)["title"], "Shapes in the Mist")
+        self.assertEqual(ambient.default_master_path(8).name, "episode_08_ambient_v3_100s.m4a")
         self.assertEqual(ambient.EPISODE_FILMS, (
             ("episode-01-mnist-from-scratch", "mnist_learning_100s.mp4"),
             ("episode-02-mnist-cnn", "mnist_cnn_connections_100s.mp4"),
@@ -122,6 +145,7 @@ class CompositionTests(unittest.TestCase):
             ("episode-05-mnist-chaotic", "mnist_chaotic_connections_100s.mp4"),
             ("episode-06-mnist-autoencoder", "mnist_autoencoder_connections_100s_4k.mp4"),
             ("episode-07-mnist-vqvae", "mnist_vqvae_connections_100s_4k.mp4"),
+            ("episode-08-mnist-diffusion", "mnist_diffusion_connections_100s_4k.mp4"),
         ))
 
     def test_harmonies_are_not_just_transpositions(self):
@@ -130,14 +154,14 @@ class CompositionTests(unittest.TestCase):
             tonic = profile["chords"][0][0]
             signatures.append(tuple(tuple(note - tonic for note in chord)
                                     for chord in profile["chords"]))
-        self.assertEqual(len(set(signatures)), 7)
+        self.assertEqual(len(set(signatures)), 8)
 
     def test_melodies_and_rhythms_are_different(self):
         profiles = list(ambient.SCORE_PROFILES.values())
-        self.assertEqual(len({p["bell_pattern"] for p in profiles}), 7)
-        self.assertEqual(len({p["bell_rhythm"] for p in profiles}), 7)
-        self.assertEqual(len({p["pulse_period"] for p in profiles}), 7)
-        self.assertEqual(len({p["title"] for p in profiles}), 7)
+        self.assertEqual(len({p["bell_pattern"] for p in profiles}), 8)
+        self.assertEqual(len({p["bell_rhythm"] for p in profiles}), 8)
+        self.assertEqual(len({p["pulse_period"] for p in profiles}), 8)
+        self.assertEqual(len({p["title"] for p in profiles}), 8)
 
     def test_actual_bell_melodies_are_not_transpositions(self):
         signatures = []
@@ -148,7 +172,7 @@ class CompositionTests(unittest.TestCase):
                                              len(profile["chords"]) - 1)]
                 notes.append(chord[profile["bell_pattern"][event % len(profile["bell_pattern"])]] + 12)
             signatures.append(tuple(note - notes[0] for note in notes))
-        self.assertEqual(len(set(signatures)), 7)
+        self.assertEqual(len(set(signatures)), 8)
 
     def test_all_profiles_retain_continuous_envelopes(self):
         for profile in ambient.SCORE_PROFILES.values():
@@ -167,7 +191,7 @@ class CompositionTests(unittest.TestCase):
             self.assertTrue(all(b[1] > a[1] for a, b in zip(events, events[1:])))
 
     def test_invalid_episode_is_rejected(self):
-        for value in (0, 8, True, 1.0, "1", None):
+        for value in (0, 9, True, 1.0, "1", None):
             with self.assertRaises(ValueError):
                 ambient.score_profile(value)
 
@@ -212,16 +236,16 @@ class ProvenanceTests(unittest.TestCase):
         self.synthesis.assert_not_called()
         self.verify.assert_not_called()
 
-    def test_current_generator_reuses_seventh_master_without_writes(self):
-        self.write_manifest(episode=7)
+    def test_current_generator_reuses_eighth_master_without_writes(self):
+        self.write_manifest(episode=8)
         before = self.master.read_bytes(), self.manifest_path.read_bytes()
-        self.assertEqual(ambient.create_master_audio(self.master, episode=7), self.master)
+        self.assertEqual(ambient.create_master_audio(self.master, episode=8), self.master)
         self.assertEqual((self.master.read_bytes(), self.manifest_path.read_bytes()), before)
         self.synthesis.assert_not_called()
         self.verify.assert_called_once_with(self.master)
 
     def test_exact_legacy_provenance_reuses_each_old_profile(self):
-        for episode in range(1, 7):
+        for episode in range(1, 8):
             with self.subTest(episode=episode):
                 self.write_manifest(episode=episode, legacy=True)
                 before = self.master.read_bytes(), self.manifest_path.read_bytes()
@@ -235,13 +259,33 @@ class ProvenanceTests(unittest.TestCase):
         self.save_manifest()
         self.assert_rejected_without_writes(episode=6)
 
-    def test_historical_generators_do_not_authorize_seventh_profile(self):
+    def test_historical_generators_do_not_authorize_eighth_profile(self):
         for generator in set(ambient.HISTORICAL_V3_GENERATOR_SHA256.values()):
             with self.subTest(generator=generator):
-                self.write_manifest(episode=7)
+                self.write_manifest(episode=8)
                 self.manifest["generator_sha256"] = generator
                 self.save_manifest()
-                self.assert_rejected_without_writes(episode=7)
+                self.assert_rejected_without_writes(episode=8)
+
+    def test_historical_generator_and_manifest_pins_are_episode_specific(self):
+        self.assertEqual(set(ambient.HISTORICAL_V3_GENERATOR_SHA256), set(range(1, 8)))
+        self.assertEqual(set(ambient.LEGACY_V3_MANIFEST_SHA256), set(range(1, 8)))
+        self.assertEqual(ambient.HISTORICAL_V3_GENERATOR_SHA256[7],
+                         "ddd349ad63420323037237efac3b466a0776c637ce17ae1c0c2c28c12e855f96")
+        self.assertEqual(ambient.LEGACY_V3_MANIFEST_SHA256[7],
+                         "842a25b21363aba3687e9a1f2223dbec981e06f5fd6089d134cecc68dc1cd46d")
+        for episode in range(1, 8):
+            for generator in set(ambient.HISTORICAL_V3_GENERATOR_SHA256.values()):
+                if generator == ambient.HISTORICAL_V3_GENERATOR_SHA256[episode]:
+                    continue
+                with self.subTest(episode=episode, generator=generator):
+                    self.write_manifest(episode=episode, legacy=True)
+                    self.manifest["generator_sha256"] = generator
+                    self.save_manifest()
+                    # Even a matching manifest pin cannot bypass generator identity.
+                    with mock.patch.dict(ambient.LEGACY_V3_MANIFEST_SHA256,
+                                         {episode: ambient.file_hash(self.manifest_path)}):
+                        self.assert_rejected_without_writes(episode=episode)
 
     def test_unknown_generator_is_rejected(self):
         self.write_manifest()
@@ -250,7 +294,7 @@ class ProvenanceTests(unittest.TestCase):
         self.assert_rejected_without_writes()
 
     def test_modified_legacy_manifest_is_rejected(self):
-        for episode in range(1, 7):
+        for episode in range(1, 8):
             with self.subTest(episode=episode):
                 self.write_manifest(episode=episode, legacy=True)
                 self.manifest["extra"] = "Even an unrelated edit invalidates the pinned legacy manifest"
@@ -258,14 +302,14 @@ class ProvenanceTests(unittest.TestCase):
                 self.assert_rejected_without_writes(episode=episode)
 
     def test_changed_audio_is_rejected_for_current_and_legacy_generators(self):
-        for episode in range(1, 8):
+        for episode in range(1, 9):
             with self.subTest(episode=episode):
-                self.write_manifest(episode=episode, legacy=episode <= 6)
+                self.write_manifest(episode=episode, legacy=episode <= 7)
                 self.master.write_bytes(self.master.read_bytes() + b"tampering")
                 self.assert_rejected_without_writes(episode=episode)
 
     def test_changed_legacy_audio_and_self_updated_hash_are_rejected(self):
-        for episode in range(1, 7):
+        for episode in range(1, 8):
             with self.subTest(episode=episode):
                 self.write_manifest(episode=episode, legacy=True)
                 self.master.write_bytes(b"different audio")
@@ -274,7 +318,7 @@ class ProvenanceTests(unittest.TestCase):
                 self.assert_rejected_without_writes(episode=episode)
 
     def test_legacy_reuse_rejects_changed_current_profile(self):
-        for episode in range(1, 7):
+        for episode in range(1, 8):
             with self.subTest(episode=episode):
                 self.write_manifest(episode=episode, legacy=True)
                 with mock.patch.dict(ambient.score_profile(episode), {"bell_gain": .099}):
@@ -286,16 +330,16 @@ class ProvenanceTests(unittest.TestCase):
                            ("sample_rate", 44_100), ("channels", 1),
                            ("codec", "MP3"), ("target_kbps", 128)):
             with self.subTest(field=key):
-                self.write_manifest()
+                self.write_manifest(episode=8)
                 self.manifest[key] = value
                 self.save_manifest()
-                self.assert_rejected_without_writes()
+                self.assert_rejected_without_writes(episode=8)
 
     def test_historical_reuse_checks_every_format_field_even_with_a_pinned_fixture(self):
-        fields = (("episode", 7), ("title", "Changed"), ("character", "Changed"),
+        fields = (("episode", 8), ("title", "Changed"), ("character", "Changed"),
                   ("composition", {}), ("revision", 2), ("duration_seconds", 99),
                   ("sample_rate", 44_100), ("channels", 1), ("codec", "MP3"), ("target_kbps", 128))
-        for episode in range(1, 7):
+        for episode in range(1, 8):
             for key, value in fields:
                 with self.subTest(episode=episode, field=key):
                     self.write_manifest(episode=episode, legacy=True)
@@ -308,14 +352,41 @@ class ProvenanceTests(unittest.TestCase):
                         self.assert_rejected_without_writes(episode=episode)
 
     def test_current_master_rejects_any_whole_generator_hash_change(self):
-        self.write_manifest(episode=7)
+        self.write_manifest(episode=8)
         actual_hash = ambient.file_hash
 
         def changed_generator(path):
             return "f" * 64 if path == Path(ambient.__file__).resolve() else actual_hash(path)
 
         with mock.patch.object(ambient, "file_hash", side_effect=changed_generator):
-            self.assert_rejected_without_writes(episode=7)
+            self.assert_rejected_without_writes(episode=8)
+
+    def test_generator_change_during_encoding_prevents_publishing(self):
+        destination = Path(self.folder.name) / "new.m4a"
+        with mock.patch.object(ambient, "synthesize_score", return_value=np.zeros((10, 2), np.float32)), \
+                mock.patch.object(ambient, "waveform_metrics", return_value={}), \
+                mock.patch.object(ambient.subprocess, "run"), \
+                mock.patch.object(ambient, "presentation_timing", return_value={}), \
+                mock.patch.object(ambient, "measure_loudness",
+                                  return_value={"integrated_lufs": -20., "true_peak_dbtp": -8.}), \
+                mock.patch.object(ambient, "file_hash", side_effect=["a" * 64, "b" * 64]):
+            with self.assertRaisesRegex(RuntimeError, "Generator changed during encoding"):
+                ambient.create_master_audio(destination, episode=8)
+        self.assertFalse(destination.exists())
+        self.assertFalse(destination.with_suffix(".json").exists())
+
+    def test_cli_accepts_episode_eight_without_running_a_mux(self):
+        arguments = ["ambient_soundtrack.py", "--episode", "8",
+                     "--source", "source.mp4", "--output", "new.mp4"]
+        with mock.patch.object(sys, "argv", arguments), \
+                mock.patch.object(Path, "is_file", return_value=True), \
+                mock.patch.object(Path, "exists", return_value=False), \
+                mock.patch.object(ambient, "create_master_audio", return_value=self.master) as create_master, \
+                mock.patch.object(ambient, "stream_hash", return_value="fixture"), \
+                mock.patch.object(ambient, "create_audio_version") as mux:
+            ambient.main()
+        create_master.assert_called_once_with(ambient.default_master_path(8), episode=8)
+        self.assertEqual(mux.call_args.kwargs, {"episode": 8})
 
     def test_missing_or_orphan_manifest_is_rejected(self):
         original = self.master.read_bytes()
@@ -376,9 +447,9 @@ class SynthesisTests(unittest.TestCase):
             self.assertEqual(destination.read_bytes(), b"preserve this fixture")
             self.assertEqual(source.read_bytes(), b"source fixture")
 
-    def test_all_seven_full_scores_are_distinct_and_safe(self):
+    def test_all_eight_full_scores_are_distinct_and_safe(self):
         fingerprints = {hashlib.sha256(self.score.tobytes()).hexdigest()}
-        for episode in range(2, 8):
+        for episode in range(2, 9):
             with self.subTest(episode=episode):
                 score = ambient.synthesize_score(episode=episode)
                 self.assertEqual(score.shape, (4_800_000, 2))
@@ -393,29 +464,30 @@ class SynthesisTests(unittest.TestCase):
                 second = np.abs(values[2:] - 2 * values[1:-1] + values[:-2])
                 self.assertLess(float(second.max()), .008)
                 self.assertLess(float(np.abs(np.diff(values, axis=0)).max()), .06)
-        self.assertEqual(len(fingerprints), 7)
+        self.assertEqual(len(fingerprints), 8)
 
 
 @unittest.skipUnless(all(ambient.default_master_path(episode).is_file() and
                          ambient.default_master_path(episode).with_suffix(".json").is_file()
-                         for episode in range(1, 8)), "Local ignored masters are not present")
+                         for episode in range(1, 9)), "Local ignored masters are not present")
 class LocalMasterTests(unittest.TestCase):
     def test_every_historical_generated_file_still_matches_the_pre_edit_baseline(self):
         folder = ambient.default_master_path(1).parent
         for name, fingerprint in HISTORICAL_GENERATED_SHA256.items():
             with self.subTest(file=name):
                 self.assertEqual(ambient.file_hash(folder / name), fingerprint)
+                self.assertEqual((folder / name).stat().st_size, HISTORICAL_GENERATED_BYTES[name])
 
-    def test_seven_actual_masters_are_reusable_distinct_and_unchanged(self):
+    def test_eight_actual_masters_are_reusable_distinct_and_unchanged(self):
         ffmpeg = ambient.imageio_ffmpeg.get_ffmpeg_exe()
         fingerprints = set()
         with mock.patch.object(ambient, "synthesize_score", side_effect=AssertionError("Do not regenerate")):
-            for episode in range(1, 8):
+            for episode in range(1, 9):
                 with self.subTest(episode=episode):
                     master = ambient.default_master_path(episode)
                     manifest = master.with_suffix(".json")
                     before = ambient.file_hash(master), ambient.file_hash(manifest)
-                    if episode <= 6:
+                    if episode <= 7:
                         self.assertEqual(before[1], ambient.LEGACY_V3_MANIFEST_SHA256[episode])
                     self.assertEqual(ambient.create_master_audio(master, episode=episode), master)
                     self.assertEqual((ambient.file_hash(master), ambient.file_hash(manifest)), before)
@@ -427,15 +499,15 @@ class LocalMasterTests(unittest.TestCase):
                     self.assertLess(metrics["start_edge_peak"], .001)
                     self.assertLess(metrics["end_edge_peak"], .001)
                     self.assertEqual(ambient.presentation_timing(master)["seconds"], 100.)
-        self.assertEqual(len(fingerprints), 7)
+        self.assertEqual(len(fingerprints), 8)
 
-    def test_real_pinned_manifests_and_audio_reject_tampering_for_all_six(self):
+    def test_real_pinned_manifests_and_audio_reject_tampering_for_all_seven(self):
         with tempfile.TemporaryDirectory(prefix="ambient-real-provenance-") as folder, \
                 mock.patch.object(ambient, "synthesize_score", side_effect=AssertionError("Do not regenerate")), \
                 mock.patch.object(ambient, "verify_audio") as verify:
             master = Path(folder) / "master.m4a"
             manifest_path = master.with_suffix(".json")
-            for episode in range(1, 7):
+            for episode in range(1, 8):
                 original = ambient.default_master_path(episode)
                 audio = original.read_bytes()
                 recorded = original.with_suffix(".json").read_bytes()
@@ -466,14 +538,19 @@ class LocalMasterTests(unittest.TestCase):
                         self.assertEqual((master.read_bytes(), manifest_path.read_bytes()), before)
             verify.assert_not_called()
 
-    def test_episode_seven_format_loudness_and_frozen_generator_provenance(self):
-        master = ambient.default_master_path(7)
+    def test_episode_eight_format_loudness_and_frozen_generator_provenance(self):
+        master = ambient.default_master_path(8)
         manifest = json.loads(master.with_suffix(".json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["generator_sha256"], ambient.file_hash(Path(ambient.__file__).resolve()))
         self.assertEqual(manifest["audio_sha256"], ambient.file_hash(master))
-        self.assertEqual(manifest["composition"], json.loads(json.dumps(ambient.score_profile(7))))
+        self.assertEqual(manifest["composition"], json.loads(json.dumps(ambient.score_profile(8))))
         self.assertEqual(manifest["presentation"], ambient.presentation_timing(master))
         self.assertEqual(manifest["presentation"]["duration_ticks"], 100 * manifest["presentation"]["timescale"])
+        self.assertEqual(manifest["source_metrics"]["seconds"], 100.)
+        self.assertEqual(manifest["decoded_metrics"], ambient.verify_audio(master))
+        padded_samples = round(manifest["decoded_metrics"]["decoded_seconds"] * ambient.RATE)
+        self.assertGreaterEqual(padded_samples, ambient.DURATION * ambient.RATE)
+        self.assertLess(padded_samples - ambient.DURATION * ambient.RATE, 1024)
         loudness = ambient.measure_loudness(master)
         self.assertEqual(manifest["loudness"], loudness)
         self.assertTrue(-21 <= loudness["integrated_lufs"] <= -19)

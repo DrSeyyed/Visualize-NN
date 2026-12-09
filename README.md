@@ -19,6 +19,7 @@ All episodes record every update and export frames 1 through 2,400 directly, wit
 | [05 · A chaotic-map network on MNIST](episode-05-mnist-chaotic/README.md) | Handwritten digit recognition | Learned encoder/readout with a fixed coupled-logistic-map ring | [Training notebook](episode-05-mnist-chaotic/training.ipynb) |
 | [06 · A denoising autoencoder on MNIST](episode-06-mnist-autoencoder/README.md) | Repairing noisy handwritten digits | Dense encoder, 16-value bottleneck and dense decoder | [Training notebook](episode-06-mnist-autoencoder/training.ipynb) |
 | [07 · A visual alphabet for MNIST](episode-07-mnist-vqvae/README.md) | Reconstructing digits through discrete codes | Small convolutional VQ-VAE with a 32-entry dictionary | [Training notebook](episode-07-mnist-vqvae/training.ipynb) |
+| [08 · A Transformer learns handwritten 4s](episode-08-mnist-diffusion/README.md) | Generating varied handwritten 4s | Masked categorical diffusion Transformer | [Training notebook](episode-08-mnist-diffusion/training_masked.ipynb) |
 
 ## Sound versions
 
@@ -39,9 +40,20 @@ MSE and codebook utilization are separate measurements: using more codes does no
 by itself mean better reconstructions. This is a small educational VQ-VAE, not a
 new research architecture or an image-file compressor.
 
+Episode 08 now uses a four-block masked categorical Transformer trained only on
+MNIST fours, with 16 gray levels and 64 parallel reveal steps. Its held-out metric
+is posterior cross entropy per masked pixel, not accuracy or a semantic quality
+score. Every film frame uses its own real post-batch RAW weights; the exact
+recipe matches the approved prototype at all 21 original checkpoint boundaries.
+Some generated fours remain imperfect. The earlier Gaussian-diffusion film and
+all development evidence are preserved, separately from the new masked film.
+
 ## Private YouTube uploads
 
-The [local uploader](youtube/README.md) selects the seven native 4K sound versions and previews them without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. Rendering and setup never upload or delete videos automatically.
+The [local uploader](youtube/README.md) selects the eight native 4K sound versions and previews them without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. Rendering and setup never upload or delete videos automatically.
 
 Episode 07 is included in the private-upload plan. Generated media, training
 checkpoints, credentials and upload history are not committed to this repository.
+
+Episode 08 selects the user-approved masked-diffusion sound film. Its earlier
+Gaussian film is retained locally for hash-verified historical provenance.

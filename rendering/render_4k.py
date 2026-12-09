@@ -25,6 +25,7 @@ EPISODES = {
     5: ('episode-05-mnist-chaotic', 'mnist_chaotic_connections_100s'),
     6: ('episode-06-mnist-autoencoder', 'mnist_autoencoder_connections_100s'),
     7: ('episode-07-mnist-vqvae', 'mnist_vqvae_connections_100s'),
+    8: ('episode-08-mnist-diffusion', 'mnist_diffusion_connections_100s'),
 }
 COLOR_FILTER = (
     'format=gbrp,'
@@ -52,6 +53,8 @@ def load_renderer(episode):
         from .adapters_autoencoder import load_renderer as loader
     elif episode == 7:
         from .adapters_vqvae import load_renderer as loader
+    elif episode == 8:
+        from .adapters_diffusion import load_renderer as loader
     else:
         from .adapters_edges import load_renderer as loader
     renderer = loader(ROOT, episode)
