@@ -1,5 +1,27 @@
 # Native 4K production
 
+## Episode 09 neural cellular automata
+
+The [NCA replay](./adapters_nca.py) reads the approved persistent run and its
+2,401 actual float32 states. The [exporter](./render_nca_4k.py) requires both the
+quantitative gate and a matching all100/all20 visual review before encoding.
+It never trains, uploads or edits earlier episode sources. The first rejected
+pilot is retained separately for provenance; see the [episode protocol](../episode-09-mnist-nca/README.md).
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -B -m rendering.render_nca_4k --preview
+& '.\.venv\Scripts\python.exe' -B -m rendering.render_nca_4k --export
+~~~
+
+Both `mnist_nca_repair_100s_4k_ambient_unique.mp4` and its silent counterpart
+are verified locally: 2,400 frames, 100 seconds, 24fps, native3840x2160,
+H.264 40Mbps target / BT709 limited. The original Episode09 AAC is copied
+unchanged; silent and sound films share the same video stream. Full-file
+decoding, artifact/source fingerprints and prior-master preservation are checked.
+The new [soundtrack module](../audio/episode09_soundtrack.py) extends the
+immutable eight-episode synthesis core in an isolated namespace; no old
+generator or master bytes are changed.
+
 ## Active Episode 08 masked film
 
 The user-approved [masked categorical model](../episode-08-mnist-diffusion/four_masked_diffusion.py)

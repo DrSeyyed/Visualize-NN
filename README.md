@@ -20,6 +20,7 @@ All episodes record every update and export frames 1 through 2,400 directly, wit
 | [06 · A denoising autoencoder on MNIST](episode-06-mnist-autoencoder/README.md) | Repairing noisy handwritten digits | Dense encoder, 16-value bottleneck and dense decoder | [Training notebook](episode-06-mnist-autoencoder/training.ipynb) |
 | [07 · A visual alphabet for MNIST](episode-07-mnist-vqvae/README.md) | Reconstructing digits through discrete codes | Small convolutional VQ-VAE with a 32-entry dictionary | [Training notebook](episode-07-mnist-vqvae/training.ipynb) |
 | [08 · A Transformer learns handwritten 4s](episode-08-mnist-diffusion/README.md) | Generating varied handwritten 4s | Masked categorical diffusion Transformer | [Training notebook](episode-08-mnist-diffusion/training_masked.ipynb) |
+| [09 · Self-repairing handwritten digits](episode-09-mnist-nca/README.md) | Repairing missing strokes in all ten digit classes | Small conditional neural cellular automaton | [Training notebook](episode-09-mnist-nca/training.ipynb) |
 
 ## Sound versions
 
@@ -50,7 +51,14 @@ all development evidence are preserved, separately from the new masked film.
 
 ## Private YouTube uploads
 
-The [local uploader](youtube/README.md) selects the eight native 4K sound versions and previews them without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. Rendering and setup never upload or delete videos automatically.
+Episode 09 is included in the private-upload plan. It uses its own
+[native exporter](rendering/render_nca_4k.py) and the unique original score
+[Where Light Returns](audio/episode09_README.md). The persistent model improves
+missing-region MSE by about 53% over harmonic fill on two fixed held-out tasks,
+with a separate successful 64-step stability check. These are inpainting metrics,
+not classification accuracy; imperfect repairs remain visible.
+
+The [local uploader](youtube/README.md) selects the nine native 4K sound versions and previews them without network access by default. Actual uploads require your Google Desktop OAuth authorization, a confirmed channel ID and an explicit upload command; visibility is restricted to Private. Credentials and upload history stay outside the repository by default. Rendering and setup never upload or delete videos automatically.
 
 Episode 07 is included in the private-upload plan. Generated media, training
 checkpoints, credentials and upload history are not committed to this repository.

@@ -1,6 +1,6 @@
 # Private YouTube uploads
 
-The local uploader is prepared for the eight native `_4k_ambient_unique.mp4` production films, using each episode's current title (ending in 4K) and description files. Episode08 selects the new masked-diffusion film, not the earlier Gaussian-diffusion movie. Render them with the [4K workflow](../rendering/README.md) first. No arguments means an entirely offline preview; live access requires your own Google authorization.
+The local uploader is prepared for the nine native `_4k_ambient_unique.mp4` production films, using each episode's current title (ending in 4K) and description files. Episode08 selects the new masked-diffusion film, not the earlier Gaussian-diffusion movie. Episode09 selects the verified neural-cellular-automaton repair film with its original soundtrack. Render them with the [4K workflow](../rendering/README.md) first. No arguments means an entirely offline preview; live access requires your own Google authorization.
 
 This tool only creates **Private** videos. It does not publish, schedule releases, send subscriber notifications, delete videos or edit existing uploads. It verifies the authorized channel against an explicitly confirmed channel ID before sending media.
 
@@ -63,6 +63,11 @@ to `mnist_masked_diffusion_connections_100s_4k_ambient_unique.mp4`, the verified
 100-second sound version. Only this selected episode is sent; older uploads are
 not deleted, replaced, published or reuploaded.
 
+For Episode09 alone, use `--episodes 9`. The plan selects
+`mnist_nca_repair_100s_4k_ambient_unique.mp4`, the verified native 4K, 100-second
+repair film with the original *Where Light Returns* soundtrack. Earlier episodes
+are not modified by this command.
+
 `--upload` is the explicit authorization to transmit the selected files to the confirmed channel. It uses 8 MiB resumable chunks and bounded client-library retries. Each returned video ID is saved before metadata readback. The helper verifies the channel, Private visibility and upload/processing status, then prints its YouTube link. YouTube processing may still be in progress; the link is not a promise that transcoding has finished. API quotas, channel upload limits and platform checks still apply; consult the [current API reference](https://developers.google.com/youtube/data/reference/rest/v3/videos/insert) rather than relying on a fixed quota estimate.
 
 The uploaded-file ledger skips already completed content for the same channel, even if a local title changes. It does **not** silently update that video's metadata or upload a second copy. One OS-level lock prevents two local upload processes using the same private directory from racing.
@@ -112,7 +117,7 @@ Recovery checks ownership and Private visibility but cannot compare remote video
 
 ## Verification performed here
 
-The eight-file offline preview validates current local films and metadata. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
+The nine-file offline preview validates current local films and metadata. Nineteen offline tests use fake Google responses and block network sockets; they cover Private-only requests, account mismatch, changed files, duplicate runs, title/description/path validation, pending-ID recovery, uncertain-response blocking, sanitized errors, malicious OAuth endpoints and concurrent-process locking. They do **not** claim to verify your Google account or a live upload.
 
 ~~~powershell
 & '.\.venv\Scripts\python.exe' -m unittest discover -s youtube -p 'test_upload_videos.py' -v

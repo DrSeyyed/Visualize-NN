@@ -1,0 +1,34 @@
+Watch a Neural Network Repair Handwritten Digits | Neural Cellular Automata | 4K
+
+Can a small local rule repair a damaged handwritten digit?
+
+This educational MNIST experiment uses a neural cellular automaton: every
+pixel carries a visible intensity and 15 hidden values. Fixed local filters
+measure nearby states, then one shared 54-128-16 neural network updates the
+cells. Random asynchronous updates gradually change only the missing region.
+The visible, undamaged pixels stay fixed to the observation by construction.
+
+All ten digits and varied handwriting are used. The model receives the damaged
+image and known/missing mask, never the clean target or digit label. This is
+conditional repair, not unconditional generation or a single seed-grown image.
+
+The network has 9,104 learned parameters. Training uses 2,400 batches of 100
+images, with 32, 48 or 64 cell-update steps per batch. The objective supervises
+both the 32-step repair and the endpoint, with a consistency penalty to reduce
+later drift. Inference is measured at 32 steps, with a separate 64-step stability
+check. Training batches and cell updates are different clocks. Each frame uses
+one actual post-batch state: native 4K, 24 fps, 100 seconds, no weight interpolation.
+
+Missing-region MSE is compared with both the damaged input and a simple local
+harmonic fill on two fixed held-out damage sets. Lower pixel loss is not digit
+recognition accuracy, and ambiguous missing strokes cannot always be recovered.
+The first development run repaired digits but drifted at longer rollout times.
+The revised training passed both declared damage-set and stability checks.
+Imperfect repairs remain visible. The approach adapts established neural
+cellular automata; no novelty or unlimited-time stability is claimed.
+
+Original sample-free soundtrack: Where Light Returns.
+Repository owner: DrSeyyed
+Repository: Visualize-NN
+Folder: episode-09-mnist-nca
+Notebook: episode-09-mnist-nca/training.ipynb

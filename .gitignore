@@ -28,6 +28,8 @@ mnist_data/
 /episode-07-mnist-vqvae/video/
 /episode-08-mnist-diffusion/code/
 /episode-08-mnist-diffusion/video/
+/episode-09-mnist-nca/code/
+/episode-09-mnist-nca/video/
 /audio/generated/
 
 # Never commit YouTube OAuth credentials or local upload state.

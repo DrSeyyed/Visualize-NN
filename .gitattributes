@@ -2,8 +2,15 @@
 # checkout instead of applying a platform-dependent line-ending conversion.
 episode-08-mnist-diffusion/*.py -text
 episode-08-mnist-diffusion/*.ipynb -text whitespace=cr-at-eol
+episode-09-mnist-nca/*.py -text
+episode-09-mnist-nca/*.ipynb -text whitespace=cr-at-eol
 audio/ambient_soundtrack.py -text
+audio/episode09_soundtrack.py -text whitespace=cr-at-eol
+audio/test_episode09_soundtrack.py -text whitespace=cr-at-eol
 rendering/*.py -text
+# Preserve the exact mixed line endings/final blank in these recorded sources.
+rendering/adapters_nca.py whitespace=cr-at-eol,-blank-at-eof
+rendering/test_adapters_nca.py whitespace=cr-at-eol
 film_standard.json -text
 # These two historical, hash-pinned sources retain their original final blanks.
 episode-08-mnist-diffusion/four_attention_unet.py whitespace=-blank-at-eof
